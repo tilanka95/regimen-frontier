@@ -22,7 +22,7 @@
     joseph: { t: 'Joseph et al. Wisely frugal: budget impact of novel cancer therapeutics in Sri Lanka. ecancer 2025', u: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12426496/' },
     ochalek: { t: 'Ochalek, Lomas, Claxton. Estimating health opportunity costs in LMICs. BMJ Glob Health 2018', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6231096' },
     dechartres: { t: 'Dechartres et al. Single-center trials show larger treatment effects than multicenter trials. Ann Intern Med 2011', u: 'https://read.qxmd.com/read/21727292/single-center-trials-show-larger-treatment-effects-than-multicenter-trials-evidence-from-a-meta-epidemiologic-study' },
-    naci: { t: 'Naci, Papanicolas, Woods et al. Population-health impact of new drugs recommended by NICE, 2000-20. Lancet 2024', u: 'https://lse.ac.uk/News/Latest-news-from-LSE/2024/l-December-2024/More-health-lost-than-gained-from-NHS-new-medicine-spending' }
+    naci: { t: 'Naci, Murphy, Woods, Lomas, Wei, Papanicolas. Population-health impact of new drugs recommended by NICE, 2000-20. Lancet 2025;405:50-60', u: 'https://lse.ac.uk/News/Latest-news-from-LSE/2024/l-December-2024/More-health-lost-than-gained-from-NHS-new-medicine-spending' }
   };
 
   const model = {
