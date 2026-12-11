@@ -1,0 +1,11 @@
+{
+  "name": "regimen-frontier-tools",
+  "owner": { "name": "Tilanka Kalanapriya Dahanayake" },
+  "plugins": [
+    {
+      "name": "regimen-frontier",
+      "source": "./",
+      "description": "Budget-constrained value analysis of cancer immunotherapy regimens, with value-based prices and value of information."
+    }
+  ]
+}

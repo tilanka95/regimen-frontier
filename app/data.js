@@ -15,7 +15,7 @@
     kn177: { t: 'KEYNOTE-177 final OS, Diaz et al. Lancet Oncol 2022', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9533375/' },
     cm141: { t: 'CheckMate 141, Ferris et al. N Engl J Med 2016', u: 'https://pmc.ncbi.nlm.nih.gov/articles/5564292' },
     patil: { t: 'Patil et al. Low-dose immunotherapy in head and neck cancer: a randomized study. J Clin Oncol 2023', u: 'https://pubmed.ncbi.nlm.nih.gov/36265101/' },
-    delii: { t: 'DELII phase 3 trial (ultra-low-dose nivolumab vs chemotherapy, India), as reported by ISMPO', u: 'https://ismpo.org/ismpo-insight/delii-trial-demonstrates-survival-benefit-with-ultra-low-dose-nivolumab' },
+    delii: { t: 'Noronha et al. DELII phase 3 trial, ultra-low-dose nivolumab vs chemotherapy. J Clin Oncol 2026;44:1083-97', u: 'https://pubmed.ncbi.nlm.nih.gov/41604598/' },
     dedication: { t: 'DEDICATION-1 interim analysis, ESMO 2024 abstract 1258MO', u: 'https://oncologypro.esmo.org/meeting-resources/esmo-congress-2024/low-dose-versus-standard-dose-pembrolizumab-for-treatment-of-stage-iv-stage-non-small-cell-lung-carcinoma-results-of-the-pre-planned-interim-analy' },
     lowdoseSR: { t: 'Jiménez-Labaig et al. Systematic review of low-dose PD-(L)1 strategies. Eur J Cancer 2025', u: 'https://pubmed.ncbi.nlm.nih.gov/40513286/' },
     tishtha: { t: 'Zydus Tishtha (nivolumab biosimilar) India launch prices, Jan 2026', u: 'https://www.pharmatutor.org/articles/2026/zydus-vs-dr-reddys-nivolumab-biosimilar-competition-expands-in-indias-cancer-immunotherapy-market' },

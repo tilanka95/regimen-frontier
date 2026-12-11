@@ -2,39 +2,85 @@
 
 **Which cancer immunotherapy regimens should a health system fund, at what price, and which evidence gaps are worth closing first?**
 
-Most value assessment treats a cancer drug at its labelled dose as the unit of decision. Regimen Frontier treats the **regimen** as the unit: drug × indication × dose × schedule × product (originator or biosimilar). Under a budget and an opportunity-cost threshold it computes:
+Most value assessment treats a cancer drug at its labelled dose as the unit of decision. Regimen Frontier treats the **regimen** as the unit: drug × indication × dose × schedule × product (originator or biosimilar).
 
-1. **The health-maximising portfolio** of regimens: who gets what, how many patients, and at what spend.
+Under a budget and an opportunity-cost threshold it computes:
+
+1. **The health-maximising portfolio**: which regimens to fund, for how many patients, at what spend.
 2. **The label-dose penalty**: the health lost if the same money is spent only on labelled regimens.
 3. **A value-based price per 100 mg** for every regimen: the highest price at which it still buys health at the threshold.
-4. **The value of information** for each evidence gap (EVPI and EVPPI): which trial is worth running.
+4. **The value of information** for each evidence gap (EVPI and EVPPI), showing which trial is worth running.
 5. **One-way sensitivity** of each regimen's value-based price.
 
-It ships with a worked example for Sri Lanka. **The example is a demonstration of the method, not a finding about Sri Lanka.** Every input is tagged as verified (V), derived (D), assumption (A) or scenario (S), and the sources are listed in `app/data.js`.
+It is for payers, health technology assessment analysts, procurement teams, researchers and research funders. **It is a policy and research tool, not clinical advice. Do not use it to choose a dose for an individual patient.**
 
-## Run it
+## Use it with Claude
 
-Open `app/index.html` in a browser. There is no build step and no server. Use **Copy scenario** to export the inputs as JSON, edit them for your setting, and **Load pasted scenario** to rerun.
+Install the **Regimen Frontier** plugin. It works in Claude chat, Cowork and Claude Code.
 
-Run the tests:
+- **claude.ai or Cowork:** Customize > Plugins > Add > Add marketplace, enter `tilanka95/regimen-frontier`, then install Regimen Frontier.
+- **Claude Code:** `/plugin install regimen-frontier --marketplace tilanka95/regimen-frontier`
 
-```bash
-npm test                    # 48 checks, including an optimiser-vs-brute-force comparison
-python3 test/crosscheck.py  # independent re-implementation of per-patient cost and health
-```
+Then ask, for example:
+
+- "Using Regimen Frontier, which immunotherapy regimens would Sri Lanka fund with US$3 million a year at 1× GDP per capita?"
+- "What is low-dose biosimilar nivolumab for head and neck cancer worth per 100 mg, and what drives that number?"
+- "How much health is lost if we fund only label-dose pembrolizumab instead of the best regimens, at 3× GDP per capita?"
+- "Which dose-optimisation trial has the highest value of information in this example?"
+- "Build a scenario for my country: here are our tender prices and patient numbers."
+
+Claude runs the bundled engine (`skills/regimen-frontier/scripts/rf.js`) and reports its numbers with their caveats. It does not estimate them itself. The skill's instructions are in `skills/regimen-frontier/SKILL.md`.
+
+## What the worked example is
+
+The plugin ships with a worked example for Sri Lanka. **It demonstrates the method; it is not a finding about Sri Lanka.**
+
+Every input is tagged as verified (V), derived (D), assumption (A) or scenario (S), and each carries its source (`app/data.js`, or ask Claude to "show the inputs"). The weakest parts are:
+
+- **Assumed inputs.** Eligible-patient fractions, treatment durations and the exchange rate are assumptions.
+- **Reduced-dose priors.** The priors on how much effect a reduced dose keeps are the author's judgement, not formally elicited.
+- **Head and neck result.** The most attractive low-dose regimen rests on a single-centre trial (Patil et al. 2023). It is shrunk for that reason, and replicating it is the top research priority.
+- **Prices.** Prices are Indian list prices; public tender prices are usually lower.
+- **Cross-trial comparisons.** Regimens within an indication come from different trials.
+
+## Data and privacy
+
+The plugin runs entirely inside Claude's code environment:
+
+- It makes no network requests.
+- It sends nothing to the author or any third party.
+- It stores nothing between conversations.
+- It reads only its own bundled files and any scenario file you ask it to use.
+- It writes a file only when you ask for one (`template --out`).
+
+It does not process personal or patient-level data. All inputs are published aggregate figures or stated assumptions.
+
+## Browser version and tests
+
+- **Browser version.** Open `app/index.html` in a browser for the interactive version. There is no build step and no server.
+- **Command line.** `node skills/regimen-frontier/scripts/rf.js --help` runs the same engine.
+- **Tests.**
+  - `npm test` runs 57 checks, including an optimiser-versus-brute-force comparison and checks that the skill's engine is identical to the browser tool's.
+  - `python3 test/crosscheck.py` is an independent re-implementation of per-patient cost and health.
 
 ## Method in one paragraph
 
-Cost per patient counts the vials actually opened (or vial sharing), infusions, and biomarker testing divided by positivity. Health per patient uses an exponential survival model fitted to the trial's control median, with hazard ratio^attenuation for routine care, a 10-year horizon, 3% discounting and a utility of 0.75. Where a trial reports overall survival at 3 years or more, the gain is rescaled by a mixture-cure fit. Reduced regimens without their own trial borrow the labelled effect, scaled by ρ (the share of log-HR retained). ρ has a prior set by evidence class, and part of its uncertainty is shared across tumours. Single-centre trials are shrunk using the meta-epidemiological ratio of odds ratios of 0.73 (Dechartres et al. 2011). Allocation is the exact optimum of the relaxed multiple-choice knapsack, using incremental cost-effectiveness frontiers. EVPI is computed by re-optimising each sample, and EVPPI by conditional Monte Carlo with paired differences. Full detail is in `docs/METHODS.md`.
+**Cost.** Cost per patient counts the vials actually opened (or shared), infusions, and biomarker testing divided by positivity.
 
-## Limitations
+**Health.** Health per patient uses an exponential survival model fitted to the trial's control median. The hazard ratio is raised to an attenuation power for routine care. The horizon is 10 years, discounting 3% and utility 0.75. Where a trial reports overall survival at 3 years or more, the gain is rescaled by a mixture-cure fit.
 
-- **Cross-trial comparison.** Regimens in one indication come from different trials with different comparators.
-- **Assumed inputs.** The reduced-dose priors are the author's judgement, not formally elicited. Eligible-patient fractions and treatment durations are assumptions.
-- **Prices.** Prices are Indian list prices. Public tender prices are usually lower.
-- **What it does not model.** Equity weights, and the regulatory, liability and consent costs of off-label reduced doses.
-- **Not advice.** This is a research tool, not clinical or purchasing advice.
+**Reduced doses and trial quality.** Reduced regimens without their own trial borrow the labelled effect, scaled by ρ, a prior set by evidence class with partly shared uncertainty. Single-centre trials are shrunk using the meta-epidemiological ratio of odds ratios of 0.73 (Dechartres et al. 2011).
+
+**Allocation and value of information.** Allocation is the exact optimum of the relaxed multiple-choice knapsack, solved with incremental cost-effectiveness frontiers. EVPI is computed by re-optimising each sample, and EVPPI by conditional Monte Carlo.
+
+Full detail is in `docs/METHODS.md`.
+
+## Support
+
+Report problems or ask questions through GitHub Issues at https://github.com/tilanka95/regimen-frontier/issues.
 
 ## Licence and citation
 
 Code is under the MIT licence. Data are compiled from the cited public sources. Please cite using `CITATION.cff`.
+
+Author: Tilanka Kalanapriya Dahanayake, Sungkyunkwan University. No funding; no conflicts of interest.
