@@ -1,11 +1,18 @@
 {
   "name": "regimen-frontier-tools",
-  "owner": { "name": "Tilanka Kalanapriya Dahanayake" },
+  "owner": {
+    "name": "Tilanka Kalanapriya Dahanayake"
+  },
   "plugins": [
     {
       "name": "regimen-frontier",
+      "source": "./plugin/regimen-frontier",
+      "description": "Text-only: worked-example results computed by the tested engine, inputs with sources, and methods. Same as the directory listing."
+    },
+    {
+      "name": "regimen-frontier-engine",
       "source": "./",
-      "description": "Budget-constrained value analysis of cancer immunotherapy regimens, with value-based prices and value of information."
+      "description": "Bundles the tested engine so Claude can run your own scenarios. Runs code; for Claude Code and Cowork."
     }
   ]
 }

@@ -8,4 +8,5 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm test
+      - run: node tools/build-plugin.js && git diff --exit-code -- plugin/
       - run: python3 test/crosscheck.py

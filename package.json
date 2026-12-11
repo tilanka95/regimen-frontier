@@ -1,11 +1,12 @@
 {
   "name": "regimen-frontier",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Regimen-level allocation of cancer medicines under a budget, with evidence uncertainty and value of information",
   "license": "MIT",
   "scripts": {
     "test": "node test/test.js && node test/skill-test.js",
-    "sync": "node tools/sync-skill.js"
+    "sync": "node tools/sync-skill.js",
+    "build-plugin": "node tools/build-plugin.js"
   },
   "engines": {
     "node": ">=18"

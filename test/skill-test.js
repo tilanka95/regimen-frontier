@@ -18,5 +18,16 @@ ok(sc.country === 'Test' && sc.funded.some(f => f.id === 'hn_low_b'), 'scenario 
 let threw = false; try { execFileSync(process.execPath, [path.join(S, 'scripts', 'rf.js'), 'summary', '--set', 'nope=1'], { stdio: 'pipe' }); } catch (e) { threw = true; }
 ok(threw, 'unknown setting is rejected');
 const man = JSON.parse(fs.readFileSync(path.join(root, '.claude-plugin', 'plugin.json'), 'utf8'));
-ok(/^[a-z0-9][a-z0-9-]{0,62}[a-z0-9]$/.test(man.name) && man.version === require(path.join(root, 'package.json')).version, 'plugin.json name valid and version matches package.json');
+const ver = require(path.join(root, 'package.json')).version;
+ok(/^[a-z0-9][a-z0-9-]{0,62}[a-z0-9]$/.test(man.name) && man.version === ver, 'engine plugin.json name valid and version matches package.json');
+// Directory plugin: text and images only, allowed manifest fields, results built by the current engine version.
+const DP = path.join(root, 'plugin', 'regimen-frontier');
+const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+const files = walk(DP).map(f => path.relative(DP, f).split(path.sep).join('/'));
+ok(files.every(f => /\.(md|json|png)$/.test(f) || f === 'LICENSE'), 'directory plugin holds only Markdown, JSON, PNG and LICENSE: ' + files.join(', '));
+ok(files.every(f => !fs.readFileSync(path.join(DP, f)).slice(0, 2).equals(Buffer.from('#!'))), 'no file starts with #!');
+const dman = JSON.parse(fs.readFileSync(path.join(DP, '.claude-plugin', 'plugin.json'), 'utf8'));
+const allowed = ['name', 'displayName', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords'];
+ok(dman.name === 'regimen-frontier' && dman.version === ver && Object.keys(dman).every(k => allowed.includes(k)), 'directory plugin.json uses standard fields and the current version');
+ok(fs.readFileSync(path.join(DP, 'skills', 'regimen-frontier', 'references', 'results.md'), 'utf8').includes('engine, version ' + ver), 'results.md was built by the current engine version (run npm run build-plugin)');
 console.log(fails ? `${fails} failed` : 'all passed'); process.exit(fails ? 1 : 0);

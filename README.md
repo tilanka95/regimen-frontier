@@ -21,6 +21,11 @@ Install the **Regimen Frontier** plugin. It works in Claude chat, Cowork and Cla
 - **claude.ai or Cowork:** Customize > Plugins > Add > Add marketplace, enter `tilanka95/regimen-frontier`, then install Regimen Frontier.
 - **Claude Code:** `/plugin install regimen-frontier --marketplace tilanka95/regimen-frontier`
 
+There are two plugins:
+
+- **regimen-frontier** (folder `plugin/regimen-frontier`) is the text-only version listed in Anthropic's directory. It has the worked-example results computed by the engine, the inputs with sources, and the methods, and it works everywhere.
+- **regimen-frontier-engine** (the repository root) bundles the engine, so Claude can run your own scenarios. It runs code, so use it in Claude Code or Cowork, installed from this repository.
+
 Then ask, for example:
 
 - "Using Regimen Frontier, which immunotherapy regimens would Sri Lanka fund with US$3 million a year at 1× GDP per capita?"
@@ -60,7 +65,7 @@ It does not process personal or patient-level data. All inputs are published agg
 - **Browser version.** Open `app/index.html` in a browser for the interactive version. There is no build step and no server.
 - **Command line.** `node skills/regimen-frontier/scripts/rf.js --help` runs the same engine.
 - **Tests.**
-  - `npm test` runs 57 checks, including an optimiser-versus-brute-force comparison and checks that the skill's engine is identical to the browser tool's.
+  - `npm test` runs 61 checks, including an optimiser-versus-brute-force comparison and checks that the skill's engine is identical to the browser tool's.
   - `python3 test/crosscheck.py` is an independent re-implementation of per-patient cost and health.
 
 ## Method in one paragraph
