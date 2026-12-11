@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /* Regimen Frontier command-line runner for the Claude skill.
-   Runs the same engine as the browser tool on the bundled worked example, optionally changed by a scenario file.
+   Runs the same engine as the browser tool on the bundled worked example or a country card (--country), optionally changed by a scenario file.
    No network access, no files written unless --out is given. Node 18 or later, no dependencies.
 
    Usage:
-     node rf.js summary   [--scenario s.json] [--set key=value ...] [--json] [--n 3000] [--no-voi]
+     node rf.js summary   [--country LK|IN|GB] [--scenario s.json] [--set key=value ...] [--json] [--n 3000] [--no-voi]
      node rf.js prices    [--scenario s.json] [--set ...] [--json]
      node rf.js sensitivity <regimenId> [--scenario s.json] [--set ...] [--json]
      node rf.js budget    [--max 10000000] [--steps 10] [--scenario s.json] [--json]
      node rf.js inputs    [--scenario s.json] [--json]
+     node rf.js world     <regimenId> [--price 332] [--json]   value-based price in 174 countries (Pichon-Riviere thresholds)
      node rf.js template  [--out scenario.json]
 */
 'use strict';
@@ -16,6 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const RF = require(path.join(__dirname, 'engine.js'));
 const D = require(path.join(__dirname, 'data.js'));
+const G = require(path.join(__dirname, 'global.js'));
 
 // ---------- arguments ----------
 const argv = process.argv.slice(2);
@@ -27,11 +29,13 @@ for (let i = 0; i < argv.length; i++) {
   if (a === '--json') opts.json = true;
   else if (a === '--no-voi') opts.noVoi = true;
   else if (a === '--scenario') opts.scenario = argv[++i];
+  else if (a === '--country') opts.country = argv[++i];
   else if (a === '--set') opts.set.push(argv[++i]);
   else if (a === '--n') opts.n = +argv[++i];
   else if (a === '--max') opts.max = +argv[++i];
   else if (a === '--steps') opts.steps = +argv[++i];
   else if (a === '--out') opts.out = argv[++i];
+  else if (a === '--price') opts.price = +argv[++i];
   else if (a === '--help' || a === '-h') opts.help = true;
   else positional.push(a);
 }
@@ -55,6 +59,10 @@ function parseValue(v) {
 }
 function load() {
   let model = clone(D.model), P = clone(D.defaults), sc = null;
+  if (opts.country) {
+    if (!D.countries[opts.country]) fail('unknown country "' + opts.country + '". Known: ' + Object.keys(D.countries).join(', '));
+    const b = D.buildCountry(opts.country); model = b.model; P = b.P;
+  }
   if (opts.scenario) {
     try { sc = JSON.parse(fs.readFileSync(opts.scenario, 'utf8')); } catch (e) { fail('cannot read scenario: ' + e.message); }
     // Accept the browser tool's "Copy scenario" export ({P, model}) as well as the patch format.
@@ -72,7 +80,7 @@ function load() {
     P[k] = parseValue(kv.slice(i + 1));
   });
   validate(model);
-  return { model, P, custom: !!(opts.scenario || opts.set.length) };
+  return { model, P, custom: !!(opts.scenario || opts.set.length), country: opts.country };
 }
 function validate(m) {
   const ids = k => new Set(m[k].map(x => x.id));
@@ -99,7 +107,7 @@ function table(rows, cols) {
 }
 function caveats(model, P, custom) {
   const out = [];
-  out.push(custom ? `Scenario: ${model.country}, changed by the user's inputs. Anything not changed keeps the worked example's value, including its assumptions.` : `Inputs: the bundled ${model.country}. It demonstrates the method; it is not a finding about Sri Lanka.`);
+  out.push(custom ? `Scenario: ${model.country}, changed by the user's inputs. Anything not changed keeps the worked example's value, including its assumptions.` : `Inputs: the bundled ${model.country} case. Incidence, threshold and prices are sourced; eligible fractions and other inputs are the worked example's assumptions, so it demonstrates the method rather than giving a national finding.`);
   const a = [];
   if (!custom) a.push('eligible-patient fractions, treatment durations, the exchange rate and the reduced-dose priors are assumptions');
   const scen = model.products.filter(p => p.kind === 'S'); if (scen.length) a.push('scenario products (not on the market today): ' + scen.map(p => p.name).join(', '));
@@ -141,7 +149,7 @@ function cmdSummary() {
   if (opts.json) return console.log(JSON.stringify(res, null, 2));
   const L = [];
   L.push(`REGIMEN FRONTIER: ${model.country}`);
-  L.push(`Budget ${fmtUSD(P.budget)} a year; threshold ${fmtUSD(P.threshold)} per health-adjusted life-year (HALY)${P.useThreshold ? '' : ' (threshold not enforced)'}.`);
+  L.push(`${P.budget >= 1e12 ? "No budget limit (the spend line shows what the portfolio needs)" : "Budget " + fmtUSD(P.budget) + " a year"}; threshold ${fmtUSD(P.threshold)} per health-adjusted life-year (HALY)${P.useThreshold ? '' : ' (threshold not enforced)'}.`);
   L.push('');
   if (!funded.length) L.push('Funded portfolio: nothing. No regimen buys health at or below the threshold at current prices.');
   else {
@@ -226,5 +234,23 @@ function cmdTemplate() {
   if (opts.out) { fs.writeFileSync(opts.out, s + '\n'); console.log('Wrote ' + opts.out); } else console.log(s);
 }
 
+function cmdWorld() {
+  const id = positional[0] || 'hn_low_o';
+  const model = clone(D.model), P = clone(D.defaults);
+  opts.set.forEach(kv => { const i = kv.indexOf('='); const k = kv.slice(0, i); if (!(k in P)) fail('unknown setting "' + k + '"'); P[k] = parseValue(kv.slice(i + 1)); });
+  const r = model.regimens.find(x => x.id === id); if (!r) fail('unknown regimen ' + id + '. Known: ' + model.regimens.map(x => x.id).join(', '));
+  const { detail } = RF.costsFor(model, P), g = RF.expectedGains(model, P, 3000, 7).mean;
+  const V = G.valueBasedPrices([r], g, detail, G.byIso.LKA.gdp2019), lo = G.valueBasedPrices([r], g, detail, G.byIso.LKA.gdp2019, { threshold: 'lo' }), hi = G.valueBasedPrices([r], g, detail, G.byIso.LKA.gdp2019, { threshold: 'hi' });
+  const countries = V.map((c, i) => ({ iso3: c.iso3, country: c.country, income: c.income, thresholdUSD2025: c.threshold, valueBasedPricePer100mg: c.vbp[id], low: lo[i].vbp[id], high: hi[i].vbp[id] })).sort((a, b) => b.valueBasedPricePer100mg - a.valueBasedPricePer100mg);
+  const price = opts.price;
+  const caveats = ['Thresholds: Pichon-Riviere et al., Lancet Glob Health 2023 (per QALY, 2019 US$ inflated to 2025 with US CPI-U); income groups: World Bank.', 'Clinical inputs from the reference case for every country; infusion cost scaled by GDP per capita and test costs held at reference values (assumptions).', 'Reduced doses are off-label. For policy and research analysis only; not clinical advice.'];
+  if (opts.json) return console.log(JSON.stringify({ regimen: r.name, id, price: price || null, countries, publicPrices: G.prices, caveats }, null, 2));
+  console.log(`VALUE-BASED PRICE PER 100 MG IN 174 COUNTRIES: ${r.name} (${r.indication})\n`);
+  if (price) console.log(`At US$${price} per 100 mg it is worth its price in ${countries.filter(c => c.valueBasedPricePer100mg >= price).length} of 174 countries.\n`);
+  console.log(table(countries.map(c => ({ c: c.country, i: c.income, t: fmtUSD(c.thresholdUSD2025), v: fmtUSD(c.valueBasedPricePer100mg), r: fmtUSD(c.low) + ' to ' + fmtUSD(c.high) })),
+    [{ k: 'c', h: 'Country' }, { k: 'i', h: 'Income' }, { k: 't', h: 'Threshold', right: true }, { k: 'v', h: 'Value/100 mg', right: true }, { k: 'r', h: 'Threshold range', right: true }]));
+  console.log('\n' + caveats.join('\n'));
+}
+
 if (opts.help) { console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0]); process.exit(0); }
-({ summary: cmdSummary, prices: cmdPrices, sensitivity: cmdSensitivity, budget: cmdBudget, inputs: cmdInputs, template: cmdTemplate }[cmd] || (() => fail('unknown command ' + cmd)))();
+({ summary: cmdSummary, prices: cmdPrices, sensitivity: cmdSensitivity, budget: cmdBudget, inputs: cmdInputs, template: cmdTemplate, world: cmdWorld }[cmd] || (() => fail('unknown command ' + cmd)))();

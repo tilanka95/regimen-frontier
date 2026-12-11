@@ -1,4 +1,4 @@
-# Worked example inputs: Sri Lanka (worked example)
+# Inputs for the detailed case (Sri Lanka (worked example)); other countries change only what countries.md lists
 
 Tags: V verified from a cited source, D derived from verified numbers by a stated rule, A assumption to be replaced with local data, S scenario (not today's fact).
 
@@ -31,10 +31,10 @@ Tags: V verified from a cited source, D derived from verified numbers by a state
 
 | Id | Product | Price per 100 mg | Tag | Provenance |
 |---|---|---|---|---|
-| pembro_orig | Pembrolizumab (originator) | US$2,460 | V | V: India MRP ₹2,16,500 per 100 mg (NPPA list, 18 Nov 2026, as reported), converted at ₹88 per US$ (A). Sri Lankan public tender price not found; replace when available. Access-programme cap (S, reported by an Indian clinic): pay for the first five 200 mg cycles (₹10,82,500), rest of year one free. |
-| pembro_bios | Pembrolizumab biosimilar (scenario) | US$500 | S | S: 25% of originator, mirroring the nivolumab biosimilar discount. Not yet on the market; Samsung Bioepis SB27 met its phase 3 endpoint in 2026. |
-| nivo_orig | Nivolumab (originator) | US$1,316 | D | D: 4× the biosimilar price, from the launch claim that the biosimilar costs one quarter of the reference product in India. |
-| nivo_bios | Nivolumab biosimilar (India, Tishtha) | US$329 | V | V: ₹13,950 per 40 mg and ₹28,950 per 100 mg (Jan 2026 launch), converted at ₹88 per US$ (A). Availability in Sri Lanka not confirmed. |
+| pembro_orig | Pembrolizumab (Sri Lanka private market, Pembroxim) | US$1,500 | D | D: US$1,500 per 100 mg (2024 US$) = US$51,000 one-year perioperative course ÷ 3,400 mg (17 doses of 200 mg, KEYNOTE-671 schedule; dose count is our assumption). Course cost: Joseph et al. BMJ Oncol 2026, supplement, Sri Lankan private-sector price of the registered pembrolizumab product. Not a tender price; the state sector does not buy immunotherapy. Pembroxim (Beacon, Bangladesh) is the pembrolizumab product on the NMRA register (NP5331M, Nov 2026); its leaflet gives no comparability data with Keytruda. |
+| pembro_bios | Pembrolizumab, deeper-discount biosimilar (scenario) | US$500 | S | S: US$500 per 100 mg, a third of today's Sri Lankan private price, as quality-assured biosimilars (e.g. Samsung Bioepis, Formycon/Zydus) reach the region. Not on the market today. |
+| nivo_orig | Nivolumab originator (Opdivo, Sri Lanka private market) | US$982 | D | D: US$981.5 per 100 mg (2024 US$) = US$10,600 neoadjuvant course ÷ 1,080 mg (3 doses of 360 mg, CheckMate 816 schedule; dose count is our assumption). Course cost: Joseph et al. BMJ Oncol 2026, supplement, Sri Lankan private-sector price of the originator. 40 mg vial priced pro rata (A). Not a tender price. |
+| nivo_bios | Nivolumab biosimilar at Indian launch price (not registered in Sri Lanka) | US$332 | S | S for Sri Lanka: Zydus Tishtha India launch prices ₹13,950 per 40 mg and ₹28,950 per 100 mg (Jan 2026, V for India), converted at ₹87.15 per US$ (2025 average). No nivolumab biosimilar was found on the NMRA register (Nov 2026), so this is an import scenario. |
 
 ## Regimens
 
@@ -67,7 +67,7 @@ Tags: V verified from a cited source, D derived from verified numbers by a state
 | C | PK/PD rationale + observational cohorts | 0.85 | 0.18 |
 | D | Extrapolated from PK and other tumours | 0.75 | 0.25 |
 
-Exchange rate: ₹88 per US$ (A). Threshold default: US$3,815 per HALY, 1× Sri Lanka GDP per capita (V, as used by Joseph et al. 2025).
+Exchange rate: ₹87.15 per US$ (V, 2025 average). Threshold default: US$5,002 per HALY, 1× Sri Lanka GDP per capita 2025 (V, World Bank).
 
 ## Sources
 
@@ -84,7 +84,16 @@ Exchange rate: ₹88 per US$ (A). Threshold default: US$3,815 per HALY, 1× Sri 
 - [DEDICATION-1 interim analysis, ESMO 2024 abstract 1258MO](https://oncologypro.esmo.org/meeting-resources/esmo-congress-2024/low-dose-versus-standard-dose-pembrolizumab-for-treatment-of-stage-iv-stage-non-small-cell-lung-carcinoma-results-of-the-pre-planned-interim-analy)
 - [Jiménez-Labaig et al. Systematic review of low-dose PD-(L)1 strategies. Eur J Cancer 2025](https://pubmed.ncbi.nlm.nih.gov/40513286/)
 - [Zydus Tishtha (nivolumab biosimilar) India launch prices, Jan 2026](https://www.pharmatutor.org/articles/2026/zydus-vs-dr-reddys-nivolumab-biosimilar-competition-expands-in-indias-cancer-immunotherapy-market)
+- [Joseph, Kularatna, Senanayake. Cost-effectiveness of neoadjuvant and adjuvant novel cancer therapies in stage II-III NSCLC in Sri Lanka. BMJ Oncol 2026;5:e001046 (supplement: drug course costs)](https://pmc.ncbi.nlm.nih.gov/articles/PMC13295783/)
+- [NMRA valid registrations list, 18 Nov 2026 (Pembroxim pembrolizumab NP5331M)](https://www.nmra.gov.lk/)
 - [Joseph et al. Wisely frugal: budget impact of novel cancer therapeutics in Sri Lanka. ecancer 2025](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12426496/)
 - [Ochalek, Lomas, Claxton. Estimating health opportunity costs in LMICs. BMJ Glob Health 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6231096)
 - [Dechartres et al. Single-center trials show larger treatment effects than multicenter trials. Ann Intern Med 2011](https://read.qxmd.com/read/21727292/single-center-trials-show-larger-treatment-effects-than-multicenter-trials-evidence-from-a-meta-epidemiologic-study)
+- [World Bank GDP per capita, current US$, 2025 (via FRED series PCAGDPLKA646NWDB, PCAGDPINA646NWDB, PCAGDPGBA646NWDB)](https://fred.stlouisfed.org/series/PCAGDPLKA646NWDB)
+- [Exchange rates, 2025 annual averages (FRED AEXINUS 87.1468 INR/US$, AEXUSUK 1.3192 US$/GBP)](https://fred.stlouisfed.org/series/AEXINUS)
+- [GLOBOCAN 2024 India fact sheet (IARC)](https://gco.iarc.who.int/media/globocan/factsheets/populations/356-india-fact-sheet.pdf)
+- [GLOBOCAN 2024 United Kingdom fact sheet (IARC)](https://gco.iarc.who.int/media/globocan/factsheets/populations/826-united-kingdom-fact-sheet.pdf)
+- [NICE TA1145: pembrolizumab list price £2,630 per 100 mg vial (BNF, March 2026)](https://www.nice.org.uk/guidance/ta1145/chapter/2-Information-about-pembrolizumab)
+- [NICE TA1127: nivolumab list price £439 per 40 mg vial (BNF, November 2025)](https://www.nice.org.uk/guidance/TA1127/chapter/2-information-about-nivolumab)
+- [NICE: changes to cost-effectiveness thresholds (£25,000 to £35,000 per QALY, from April 2026)](https://www.nice.org.uk/news/articles/changes-to-nice-s-cost-effectiveness-thresholds-take-effect)
 - [Naci, Murphy, Woods, Lomas, Wei, Papanicolas. Population-health impact of new drugs recommended by NICE, 2000-20. Lancet 2025;405:50-60](https://lse.ac.uk/News/Latest-news-from-LSE/2024/l-December-2024/More-health-lost-than-gained-from-NHS-new-medicine-spending)

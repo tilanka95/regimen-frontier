@@ -79,19 +79,46 @@ li{margin:4px 0}
 <body>
 <header class="band"><div class="wrap">
   <h1>Regimen Frontier</h1>
-  <p class="lede" id="finding">Computing the Sri Lanka worked example…</p>
-  <p class="note" style="margin-top:8px">Worked example for Sri Lanka built from a mix of verified, derived and assumed inputs, each tagged in the tables below. It is a research prototype, not clinical or purchasing advice.</p>
+  <p class="lede" id="gfinding">What is each cancer immunotherapy regimen worth, per 100 mg, in each of 174 health systems?</p>
+  <p class="note" style="margin-top:8px">Each country is judged at its own empirically estimated cost-effectiveness threshold (Pichon-Riviere et al., Lancet Global Health 2023, in 2025 US$). Public prices are shown where they could be sourced and dated. Every input is tagged: verified, derived, assumption or scenario. A research tool, not clinical or purchasing advice.</p>
+</div></header>
+
+<section class="band" id="world" style="padding-top:0"><div class="wrap">
+  <h2 id="gTitle">World view</h2>
+  <div class="presets" style="flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:10px">
+    <label class="row" style="max-width:420px"><span>Regimen</span><select id="gReg" style="width:auto;max-width:100%;text-align:left"></select></label>
+    <label class="row" style="max-width:260px"><span>Price per 100 mg, US$</span><input type="number" id="gPrice" min="1" step="10"></label>
+    <label class="row" style="max-width:300px"><span>Threshold</span><select id="gThr" style="width:auto"><option value="usd">Central estimate</option><option value="lo">Lower (25th percentile)</option><option value="hi">Upper (75th percentile)</option></select></label>
+  </div>
+  <p class="note" id="gPriceNote"></p>
+  <div class="fig" id="gFig" style="min-height:260px"><svg id="gStrip" role="img" aria-label="Value-based price per 100 mg in each country, grouped by World Bank income group, against the chosen price"></svg></div>
+  <p class="note" id="gCounts"></p>
+  <div class="two" style="margin-top:14px">
+    <div>
+      <h3>Public prices against value</h3>
+      <div class="scroll" style="max-height:420px;overflow:auto"><table id="gPriceTab"><thead><tr><th>Country</th><th>Product</th><th class="n">Price/100 mg</th><th class="n">Value</th><th class="n">Price ÷ value</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div>
+      <h3>Every country</h3>
+      <input type="search" id="gSearch" placeholder="Find a country" aria-label="Find a country" style="width:100%;margin-bottom:6px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px 8px;text-align:left">
+      <div class="scroll" style="max-height:420px;overflow:auto"><table id="gTab"><thead><tr><th>Country</th><th>Income</th><th class="n">Threshold</th><th class="n">Value/100 mg</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+  <p class="note">Clinical inputs come from the reference case below and follow its settings (trial effect kept, horizon). Infusion cost is scaled by GDP per capita and test costs are held at reference values (both assumptions). Value of 0 means delivery and testing alone cost more than the health bought at that threshold.</p>
+</div></section>
+
+<header class="band"><div class="wrap">
+  <h2>Country case: budget, portfolio and research priorities</h2>
+  <p class="lede" id="finding">Computing…</p>
   <div class="figs" id="figs"></div>
 </div></header>
 
 <section class="band" style="padding-top:0"><div class="wrap main">
   <aside class="ctl" aria-label="Model settings">
-    <h3>Scenario</h3>
-    <div class="presets" id="presets">
-      <button data-p="oc" aria-pressed="true">Opportunity cost (1× GDP)</button>
-      <button data-p="who">WHO-CHOICE (3× GDP)</button>
-      <button data-p="bios">2028 biosimilars</button>
-    </div>
+    <h3>Country case</h3>
+    <label class="row"><span>Case</span><select id="country" style="width:auto"></select></label>
+    <div class="presets" id="presets"></div>
+    <p class="note" id="countryNote"></p>
     <h3>Decision rule</h3>
     <label class="row"><span>Threshold, US$ per HALY</span><input type="number" id="threshold" step="100" min="100"></label>
     <label class="row"><span>Annual budget, US$</span><input type="number" id="budget" step="100000" min="0"></label>
@@ -125,7 +152,7 @@ li{margin:4px 0}
 <section class="band"><div class="wrap two">
   <div>
     <h2 id="voiTitle">Which question is worth researching</h2>
-    <p class="note">Expected value of resolving each uncertainty for Sri Lanka over <span id="dy"></span> years, in HALYs and in dollars at the threshold. A trial costing less than its value is worth running on health grounds alone.</p>
+    <p class="note">Expected value of resolving each uncertainty for this case over <span id="dy"></span> years, in HALYs and in dollars at the threshold. A trial costing less than its value is worth running on health grounds alone.</p>
     <div id="voi"></div>
   </div>
   <div>
@@ -146,7 +173,7 @@ li{margin:4px 0}
   <div>
     <h2>Use your own country's numbers</h2>
     <p class="note">Copy the current scenario as JSON, edit eligible patients, prices, durations or trial inputs, and paste it back. Nothing leaves this page.</p>
-    <div class="presets" style="margin-bottom:8px"><button id="copyBtn">Copy scenario</button><button id="loadBtn">Load pasted scenario</button><button id="resetBtn">Reset to Sri Lanka example</button></div>
+    <div class="presets" style="margin-bottom:8px"><button id="copyBtn">Copy scenario</button><button id="loadBtn">Load pasted scenario</button><button id="resetBtn">Reset to the selected case</button></div>
     <textarea id="scen" rows="9" spellcheck="false" aria-label="Scenario JSON" style="width:100%;font:13px ui-monospace,monospace;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px"></textarea>
     <p class="note" id="scenMsg" role="status"></p>
   </div>
@@ -173,9 +200,9 @@ li{margin:4px 0}
     <ul>
       <li>Regimens in one indication come from different trials with different comparators; the head and neck low-dose regimen (vs metronomic chemotherapy) and the label regimen (vs investigator's choice) are not a head-to-head comparison.</li>
       <li>Survival is exponential unless a trial reports overall survival at 3 years or more, in which case a mixture-cure model is fitted to that landmark (only KEYNOTE-024 here). Shorter landmarks are recorded but not used, because one year of follow-up cannot identify a long-term plateau.</li>
-      <li>Eligible numbers, treatment durations and the ρ priors are assumptions. Drug prices are Indian list prices (pembrolizumab: NPPA list, November 2026; biosimilar nivolumab: launch price, January 2026). Sri Lankan public tender prices were not publicly available and are usually lower.</li>
+      <li>Eligible fractions, treatment durations, infusion and test costs and the ρ priors are assumptions in every country case. Prices are public list, ceiling or private-market prices (each sourced in the provenance table); confidential discounts and tender prices are usually lower. Sri Lanka uses private-market prices derived from Joseph et al. 2026, because no public tender prices exist.</li>
       <li>Off-label reduced doses raise regulatory, liability and consent questions that this model does not price.</li>
-      <li>Threshold choice dominates. Naci and colleagues' work, and Ochalek et al.'s estimates, suggest real opportunity costs are usually below 1× GDP per capita.</li>
+      <li>Threshold choice dominates. Empirical estimates (Pichon-Riviere et al. 2023; Ochalek et al.), and Naci and colleagues' work on value, suggest real opportunity costs are usually below 1× GDP per capita, which is why the world view uses country-specific estimates.</li><li>The world view applies the reference case's clinical inputs to every country; survival, case mix and durations differ between health systems.</li>
     </ul>
   </details>
   <details><summary>Sources</summary><ul id="srcs"></ul></details>
@@ -183,6 +210,7 @@ li{margin:4px 0}
 
 <script src="engine.js"></script>
 <script src="data.js"></script>
+<script src="global.js"></script>
 <script>
 {
 const D = window.RFDATA, RF = window.RF;
@@ -197,16 +225,21 @@ const effById = Object.fromEntries(model.effects.map(e => [e.id, e]));
 const prodById = Object.fromEntries(model.products.map(p => [p.id, p]));
 const per100 = p => p.vials.reduce((m, v) => Math.min(m, v.usd / v.mg), Infinity) * 100;
 
-const PRESETS = {
-  oc: { threshold: 3815, budget: 3000000, bios: false },
-  who: { threshold: 11445, budget: 3000000, bios: false },
-  bios: { threshold: 3815, budget: 3000000, bios: true }
-};
-function applyPreset(k) {
-  const p = PRESETS[k]; P.threshold = p.threshold; P.budget = p.budget; prodById.pembro_bios.available = p.bios;
-  document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === k));
-  syncInputs(); schedule();
+let caseId = 'LK', caseCard = D.countries.LK;
+$('country').innerHTML = Object.entries(D.countries).map(([k, c]) => `<option value="${k}">${esc(c.name)}${k === 'LK' ? ' (detailed)' : ''}</option>`).join('');
+function loadCase(k) {
+  const b = D.buildCountry(k); caseId = k; caseCard = b.card;
+  for (const key of ['indications', 'effects', 'products', 'regimens']) model[key] = b.model[key];
+  model.country = b.model.country;
+  P = b.P; if (k === 'LK') P.budget = D.defaults.budget;
+  rebuild(); renderPresets(0);
 }
+function renderPresets(sel) {
+  $('presets').innerHTML = caseCard.thresholds.map((t, i) => `<button data-i="${i}" aria-pressed="${i === sel}">${esc(t.label)}</button>`).join('');
+  $('countryNote').textContent = `${caseCard.income}. ${caseCard.priceNote}${P.budget >= 1e12 ? ' Budget left open: the spend shows what the portfolio needs.' : ''}`;
+}
+function applyPreset(i) { P.threshold = caseCard.thresholds[i].usd; renderPresets(+i); syncInputs(); schedule(); }
+$('country').addEventListener('change', e => loadCase(e.target.value));
 const numIds = ['threshold', 'budget', 'weightKg', 'attenuation', 'sharedWeight'], boolIds = ['vialSharing', 'singleCentreAdjust', 'tailCalibration', 'accessProgramme'];
 function syncInputs() {
   numIds.forEach(id => $(id).value = P[id]); boolIds.forEach(id => $(id).checked = !!P[id]);
@@ -220,15 +253,15 @@ $('prices').addEventListener('input', e => {
   if (t.dataset.av) { prodById[t.dataset.av].available = t.checked; clearPreset(); schedule(); }
 });
 function clearPreset() { document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', 'false')); }
-$('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) applyPreset(b.dataset.p); });
+$('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) applyPreset(b.dataset.i); });
 
 let timer = null, R = null, curve = null;
 function schedule() { document.body.classList.add('busy'); clearTimeout(timer); timer = setTimeout(compute, 120); }
 function compute() {
   R = RF.run(model, P, { n: 1500, outer: 90, inner: 60, seed: 7 });
-  const maxB = Math.max(2e6, P.budget * 2);
+  const open = P.budget >= 1e12; const maxB = open ? Math.max(2e6, R.bestEval.spend * 1.5) : Math.max(2e6, P.budget * 2);
   curve = RF.budgetCurve(model, Object.assign({}, P, { useThreshold: false }), R.gains, R.costs, maxB, 40);
-  render(); renderSens(); document.body.classList.remove('busy');
+  render(); renderSens(); renderWorld(); document.body.classList.remove('busy');
 }
 
 function vbp(r) { return RF.valueBasedPrice(r, indById[r.indication], R.detail[r.id], R.gains[r.id], P); }
@@ -239,12 +272,12 @@ function render() {
   const closest = regs.map(r => ({ r, gap: vbp(r) / per100(prodById[r.product]) })).sort((a, b) => b.gap - a.gap)[0];
   const tx = P.threshold.toLocaleString('en-US');
   let f;
-  if (!funded.length) f = `At US$${tx} per HALY, no immunotherapy regimen in this example is worth its price in Sri Lanka. The closest is ${closest.r.name.toLowerCase()} for ${indById[closest.r.indication].name.toLowerCase()}, which would need the drug at ${usd(vbp(closest.r))} per 100 mg or less, against ${usd(per100(prodById[closest.r.product]))} today.`;
+  if (!funded.length) f = `At US$${tx} per HALY, no immunotherapy regimen is worth its price in ${esc(model.country || 'this case')}. The closest is ${closest.r.name.toLowerCase()} for ${indById[closest.r.indication].name.toLowerCase()}, which would need the drug at ${usd(vbp(closest.r))} per 100 mg or less, against ${usd(per100(prodById[closest.r.product]))} today.`;
   else f = `At US$${tx} per HALY, ${funded.length === 1 ? 'one regimen is' : funded.length + ' regimens are'} worth funding: ${funded.map(k => model.regimens.find(r => r.id === k).name.toLowerCase()).join(' and ')}. The same money spent on label-dose regimens would buy ${R.labelSameEval.health > 0 ? (R.bestEval.health / R.labelSameEval.health).toFixed(1) + '× less health' : 'no health at all'}.`;
   $('finding').textContent = f;
   const figs = [
     [funded.length, 'regimens funded'], [Math.round(pts).toLocaleString('en-US'), 'patients treated per year'],
-    [R.bestEval.health.toFixed(0), 'HALYs gained per year'], [usd(R.bestEval.spend), 'spent of ' + usd(P.budget)],
+    [R.bestEval.health.toFixed(0), 'HALYs gained per year'], [usd(R.bestEval.spend), P.budget >= 1e12 ? 'spend needed (budget left open)' : 'spent of ' + usd(P.budget)],
     [(R.bestEval.health - R.labelSameEval.health).toFixed(0), 'HALYs/yr lost if label doses only, same spend'],
     [usd(R.evpiPopulation * P.threshold), 'value of perfect information, ' + P.decisionYears + ' yrs']
   ];
@@ -325,7 +358,7 @@ $('loadBtn').addEventListener('click', () => {
     rebuild(); $('scenMsg').textContent = 'Loaded ' + model.regimens.length + ' regimens.';
   } catch (e) { $('scenMsg').textContent = 'Could not load: ' + e.message; }
 });
-$('resetBtn').addEventListener('click', () => { const m = JSON.parse(JSON.stringify(D.model)); for (const k of ['indications', 'effects', 'products', 'regimens']) model[k] = m[k]; P = JSON.parse(JSON.stringify(D.defaults)); rebuild(); $('scenMsg').textContent = 'Reset.'; });
+$('resetBtn').addEventListener('click', () => { loadCase(caseId); $('scenMsg').textContent = 'Reset.'; });
 function rebuild() {
   for (const k in indById) delete indById[k]; model.indications.forEach(i => indById[i.id] = i);
   for (const k in effById) delete effById[k]; model.effects.forEach(e => effById[e.id] = e);
@@ -340,9 +373,57 @@ $('effTab').tBodies[0].innerHTML = model.effects.map(e => { const s = D.SOURCES[
 $('srcs').innerHTML = Object.values(D.SOURCES).map(s => `<li><a href="${esc(s.u)}">${esc(s.t)}</a></li>`).join('') + model.products.map(p => `<li>${esc(p.name)}: ${esc(p.prov || '')}</li>`).join('');
 }
 staticTables();
+
+// ---------- world view ----------
+const G = window.RFGlobal, ref = JSON.parse(JSON.stringify(D.model));
+const molOf = r => r.product.startsWith('pembro') ? 'pembro' : 'nivo';
+const gRegs = ref.regimens.filter(r => !/_bios$/.test(r.product));
+$('gReg').innerHTML = gRegs.map(r => `<option value="${esc(r.id)}">${esc(r.name)} · ${esc(ref.indications.find(i => i.id === r.indication).name.split(',')[0])}</option>`).join('');
+$('gReg').value = 'hn_low_o';
+const lowest = m => G.prices.filter(p => p.molecule === m).reduce((a, b) => a.usd <= b.usd ? a : b);
+let gPriceTouched = false, W = null, wKey = '';
+function worldValues() {
+  const PP = Object.assign(JSON.parse(JSON.stringify(D.defaults)), { attenuation: P.attenuation, horizon: P.horizon, discount: P.discount, utility: P.utility, weightKg: P.weightKg, vialSharing: P.vialSharing, singleCentreAdjust: P.singleCentreAdjust, tailCalibration: P.tailCalibration, sharedWeight: P.sharedWeight });
+  const key = JSON.stringify(PP); if (key === wKey) return W;
+  const { detail } = RF.costsFor(ref, PP), g = RF.expectedGains(ref, PP, 3000, 7).mean;
+  W = { usd: G.valueBasedPrices(gRegs, g, detail, G.byIso.LKA.gdp2019), lo: G.valueBasedPrices(gRegs, g, detail, G.byIso.LKA.gdp2019, { threshold: 'lo' }), hi: G.valueBasedPrices(gRegs, g, detail, G.byIso.LKA.gdp2019, { threshold: 'hi' }) };
+  wKey = key; return W;
+}
+function renderWorld() {
+  const id = $('gReg').value, r = gRegs.find(x => x.id === id), m = molOf(r), low = lowest(m);
+  if (!gPriceTouched) $('gPrice').value = Math.round(low.usd);
+  const price = parseFloat($('gPrice').value) || low.usd, V = worldValues()[$('gThr').value];
+  $('gPriceNote').textContent = gPriceTouched ? 'Price set by you.' : `Default price: the lowest public ${m === 'pembro' ? 'pembrolizumab' : 'nivolumab'} price found, ${low.product} in ${G.byIso[low.iso3].country}, US$${Math.round(low.usd).toLocaleString('en-US')} per 100 mg (${low.basis}).`;
+  const groups = ['H', 'UM', 'LM', 'L'], ok = V.filter(c => c.vbp[id] >= price);
+  $('gfinding').textContent = `At US$${Math.round(price).toLocaleString('en-US')} per 100 mg, ${r.name.toLowerCase()} for ${ref.indications.find(i => i.id === r.indication).name.split(',')[0].toLowerCase()} is worth its price in ${ok.length} of ${V.length} countries.`;
+  $('gCounts').textContent = groups.map(k => { const v = V.filter(c => c.income === k); return `${G.INCOME[k]}: ${v.filter(c => c.vbp[id] >= price).length} of ${v.length}`; }).join(' · ') + '.';
+  // strip chart
+  const s = $('gStrip'), Wd = s.clientWidth, H = s.clientHeight, left = Wd < 560 ? 92 : 170, right = 16, top = 26, rowH = (H - top - 26) / 4;
+  const lo = 1, hi = 30000, x = v => left + (Math.log10(Math.max(lo, Math.min(hi, v))) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)) * (Wd - left - right);
+  let h = [1, 10, 100, 1000, 10000].map(t => `<line x1="${x(t)}" x2="${x(t)}" y1="${top - 6}" y2="${H - 22}" stroke="var(--line)"/><text x="${x(t)}" y="${top - 12}" text-anchor="middle" class="m">$${t.toLocaleString('en-US')}</text>`).join('');
+  groups.forEach((k, gi) => {
+    const y0 = top + rowH * gi, v = V.filter(c => c.income === k);
+    h += `<text x="${left - 10}" y="${y0 + rowH / 2 + 4}" text-anchor="end">${esc(Wd < 560 ? k : G.INCOME[k])}</text>`;
+    v.forEach((c, i) => { const val = c.vbp[id], good = val >= price, jy = y0 + rowH * (0.2 + 0.6 * ((i * 0.618) % 1));
+      h += `<circle cx="${x(Math.max(lo, val))}" cy="${jy.toFixed(1)}" r="4" fill="${good ? 'var(--teal)' : 'var(--red)'}" opacity=".8"><title>${esc(c.country)}: US$${Math.round(val).toLocaleString('en-US')} per 100 mg</title></circle>`; });
+  });
+  h += `<line x1="${x(price)}" x2="${x(price)}" y1="${top - 6}" y2="${H - 22}" stroke="var(--yel)" stroke-width="2"/><text x="${x(price) + 4}" y="${H - 8}" class="m">price</text>`;
+  h += `<text x="${Wd - right}" y="${H - 8}" text-anchor="end" class="m">value-based price, US$ per 100 mg (log)</text>`;
+  s.innerHTML = h;
+  // tables
+  const f = x => x === Infinity ? 'no value' : x >= 100 ? '>100×' : x.toFixed(1) + '×';
+  $('gPriceTab').tBodies[0].innerHTML = G.prices.filter(p => p.molecule === m).map(p => { const c = V.find(z => z.iso3 === p.iso3), v = c.vbp[id]; return `<tr><td>${esc(c.country)}</td><td>${esc(p.product)} <span class="tag ${p.tag}">${p.tag}</span></td><td class="n">$${Math.round(p.usd).toLocaleString('en-US')}</td><td class="n">$${Math.round(v).toLocaleString('en-US')}</td><td class="n ${v >= p.usd ? 'fund' : ''}">${f(v > 0 ? p.usd / v : Infinity)}</td></tr>`; }).join('');
+  const q = ($('gSearch').value || '').toLowerCase();
+  $('gTab').tBodies[0].innerHTML = V.filter(c => !q || c.country.toLowerCase().includes(q)).sort((a, b) => b.vbp[id] - a.vbp[id]).map(c => `<tr><td>${esc(c.country)}</td><td>${c.income}</td><td class="n">$${Math.round(c.threshold).toLocaleString('en-US')}</td><td class="n ${c.vbp[id] >= price ? 'fund' : ''}">$${Math.round(c.vbp[id]).toLocaleString('en-US')}</td></tr>`).join('');
+}
+$('gReg').addEventListener('change', () => { gPriceTouched = false; renderWorld(); });
+$('gPrice').addEventListener('input', () => { gPriceTouched = true; renderWorld(); });
+$('gThr').addEventListener('change', renderWorld);
+$('gSearch').addEventListener('input', renderWorld);
+new ResizeObserver(() => W && renderWorld()).observe($('gFig'));
 const roL = new ResizeObserver(() => R && drawLadder()); roL.observe($('ladderFig'));
 const roC = new ResizeObserver(() => curve && drawCurve()); roC.observe(document.querySelector('.fig2'));
-syncInputs(); compute();
+loadCase('LK');
 }
 </script>
 </body>

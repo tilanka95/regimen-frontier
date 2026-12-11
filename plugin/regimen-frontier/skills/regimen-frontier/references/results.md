@@ -1,12 +1,14 @@
-# Worked example results: Sri Lanka (worked example)
+# Detailed case: Sri Lanka (worked example)
 
-Computed by the tested Regimen Frontier engine, version 0.3.1 (github.com/tilanka95/regimen-frontier, files app/engine.js and app/data.js), by tools/build-plugin.js. Do not change these numbers by hand; if a user's question needs a case that is not here, say so and point them to the browser tool or the repository.
+This is one detailed country case. For other countries see `countries.md`; for a price-free summary of each regimen that works anywhere, see `economics.md`.
+
+Computed by the tested Regimen Frontier engine, version 0.4.0 (github.com/tilanka95/regimen-frontier, files app/engine.js and app/data.js), by tools/build-plugin.js. Do not change these numbers by hand; for other countries see countries.md and economics.md, or the browser tool.
 
 Defaults: budget US$3,000,000 a year of new money; horizon 10 years; discount 3%; utility 0.75; 85% of the trial log hazard ratio kept in routine care; weight 60 kg; US$25 per infusion; vial sharing on; single-centre shrinkage on; survival-tail calibration on (landmarks of 3+ years); decision horizon 5 years. HALY = discounted health-adjusted life-year. The pembrolizumab biosimilar is a scenario product and is excluded unless a case says otherwise.
 
 ## Main cases by threshold
 
-### Threshold US$3,815 per HALY (1× GDP per capita)
+### Threshold US$5,002 per HALY (1× GDP per capita, World Bank 2025)
 
 **Funded portfolio:** nothing. No regimen buys health at or below the threshold at current prices.
 
@@ -14,102 +16,85 @@ Defaults: budget US$3,000,000 a year of new money; horizon 10 years; discount 3%
 
 | Id | Regimen | Indication | HALYs/patient | Cost/patient now | Value-based price | Price now | Cut needed |
 |---|---|---|---|---|---|---|---|
-| nsclc_L_o | Pembro 200 mg q3w | nsclc | 0.830 | US$64,712 | US$101 | US$2,460 | 96% |
-| nsclc_75_o | Pembro 300 mg q6w | nsclc | 0.783 | US$48,502 | US$134 | US$2,460 | 95% |
-| nsclc_50_o | Pembro 100 mg q3w | nsclc | 0.686 | US$32,619 | US$160 | US$2,460 | 93% |
-| cervix_L_o | Pembro 200 mg q3w + chemo | cervix | 0.605 | US$71,751 | US$65 | US$2,460 | 97% |
-| cervix_50_o | Pembro 100 mg q3w + chemo | cervix | 0.436 | US$36,092 | US$85 | US$2,460 | 97% |
-| crc_L_o | Pembro 200 mg q3w | crc | 0.495 | US$101,952 | US$0 | US$2,460 | 100% |
-| crc_50_o | Pembro 100 mg q3w | crc | 0.366 | US$52,029 | US$0 | US$2,460 | 100% |
-| hn_L_o | Nivo 3 mg/kg q2w | hn | 0.161 | US$20,816 | US$25 | US$1,316 | 98% |
-| hn_L_b | Biosimilar nivo 3 mg/kg q2w | hn | 0.161 | US$5,367 | US$25 | US$329 | 92% |
-| hn_low_b | Biosimilar nivo 20 mg q3w + metronomic | hn | 0.181 | US$790 | US$272 | US$329 | 17% |
-| hn_low_o | Nivo 20 mg q3w + metronomic | hn | 0.181 | US$2,506 | US$272 | US$1,316 | 79% |
-| l2_low_b | Biosimilar nivo 20 mg q2w | l2 | 0.087 | US$592 | US$131 | US$329 | 60% |
-| l2_low_o | Nivo 20 mg q2w | l2 | 0.087 | US$1,880 | US$131 | US$1,316 | 90% |
+| nsclc_L_o | Pembro 200 mg q3w | nsclc | 0.830 | US$39,660 | US$139 | US$1,500 | 91% |
+| nsclc_75_o | Pembro 300 mg q6w | nsclc | 0.783 | US$29,714 | US$182 | US$1,500 | 88% |
+| nsclc_50_o | Pembro 100 mg q3w | nsclc | 0.686 | US$20,093 | US$223 | US$1,500 | 85% |
+| cervix_L_o | Pembro 200 mg q3w + chemo | cervix | 0.605 | US$43,915 | US$90 | US$1,500 | 94% |
+| cervix_50_o | Pembro 100 mg q3w + chemo | cervix | 0.436 | US$22,174 | US$121 | US$1,500 | 92% |
+| crc_L_o | Pembro 200 mg q3w | crc | 0.495 | US$62,982 | US$9 | US$1,500 | 99% |
+| crc_50_o | Pembro 100 mg q3w | crc | 0.366 | US$32,545 | US$0 | US$1,500 | 100% |
+| hn_L_o | Nivo 3 mg/kg q2w | hn | 0.161 | US$15,581 | US$37 | US$982 | 96% |
+| hn_low_o | Nivo 20 mg q3w + metronomic | hn | 0.181 | US$1,925 | US$395 | US$982 | 60% |
+| l2_low_o | Nivo 20 mg q2w | l2 | 0.087 | US$1,443 | US$210 | US$982 | 79% |
 
-**Value of information over 5 years:** EVPI US$396,133. EVPPI by question:
+**Value of information over 5 years:** EVPI US$77,789. EVPPI by question:
 
 | Question | EVPPI |
 |---|---|
-| Does low-dose nivolumab + metronomic chemo replicate outside one Indian centre? | US$429,360 |
-| Does ultra-low-dose nivolumab 2nd line replicate (DELII)? | US$20,063 |
+| Does low-dose nivolumab + metronomic chemo replicate outside one Indian centre? | US$99,991 |
 
 Questions not listed have an EVPPI below US$1. EVPI and EVPPI are Monte Carlo estimates (3,000 samples); an EVPPI slightly above the EVPI means the two are about equal.
 
-### Threshold US$7,630 per HALY (2× GDP per capita)
+### Threshold US$10,004 per HALY (2× GDP per capita, World Bank 2025)
 
-**Funded portfolio**
-
-| Regimen | Indication | Patients/yr | Spend/yr | HALYs/yr |
-|---|---|---|---|---|
-| Biosimilar nivo 20 mg q3w + metronomic | Head and neck, recurrent/metastatic, palliative | 491 | US$387,694 | 88.8 |
-| Biosimilar nivo 20 mg q2w | Solid tumours, 2nd line after chemotherapy | 800 | US$473,761 | 69.9 |
-
-Total 158.7 HALYs a year for US$861,455. The same spend on label-dose regimens only: 25.8 HALYs (label-dose penalty 132.9 HALYs a year). Probability the portfolio does worse than label-only: 0%.
+**Funded portfolio:** nothing. No regimen buys health at or below the threshold at current prices.
 
 **Value-based price per 100 mg** (price at which cost per HALY equals the threshold)
 
 | Id | Regimen | Indication | HALYs/patient | Cost/patient now | Value-based price | Price now | Cut needed |
 |---|---|---|---|---|---|---|---|
-| nsclc_L_o | Pembro 200 mg q3w | nsclc | 0.830 | US$64,712 | US$223 | US$2,460 | 91% |
-| nsclc_75_o | Pembro 300 mg q6w | nsclc | 0.783 | US$48,502 | US$287 | US$2,460 | 88% |
-| nsclc_50_o | Pembro 100 mg q3w | nsclc | 0.686 | US$32,619 | US$361 | US$2,460 | 85% |
-| cervix_L_o | Pembro 200 mg q3w + chemo | cervix | 0.605 | US$71,751 | US$144 | US$2,460 | 94% |
-| cervix_50_o | Pembro 100 mg q3w + chemo | cervix | 0.436 | US$36,092 | US$200 | US$2,460 | 92% |
-| crc_L_o | Pembro 200 mg q3w | crc | 0.495 | US$101,952 | US$41 | US$2,460 | 98% |
-| crc_50_o | Pembro 100 mg q3w | crc | 0.366 | US$52,029 | US$34 | US$2,460 | 99% |
-| hn_L_o | Nivo 3 mg/kg q2w | hn | 0.161 | US$20,816 | US$64 | US$1,316 | 95% |
-| hn_L_b | Biosimilar nivo 3 mg/kg q2w | hn | 0.161 | US$5,367 | US$64 | US$329 | 80% |
-| hn_low_b | Biosimilar nivo 20 mg q3w + metronomic | hn | 0.181 | US$790 | US$668 | US$329 | 0% |
-| hn_low_o | Nivo 20 mg q3w + metronomic | hn | 0.181 | US$2,506 | US$668 | US$1,316 | 49% |
-| l2_low_b | Biosimilar nivo 20 mg q2w | l2 | 0.087 | US$592 | US$386 | US$329 | 0% |
-| l2_low_o | Nivo 20 mg q2w | l2 | 0.087 | US$1,880 | US$386 | US$1,316 | 71% |
+| nsclc_L_o | Pembro 200 mg q3w | nsclc | 0.830 | US$39,660 | US$298 | US$1,500 | 80% |
+| nsclc_75_o | Pembro 300 mg q6w | nsclc | 0.783 | US$29,714 | US$382 | US$1,500 | 75% |
+| nsclc_50_o | Pembro 100 mg q3w | nsclc | 0.686 | US$20,093 | US$486 | US$1,500 | 68% |
+| cervix_L_o | Pembro 200 mg q3w + chemo | cervix | 0.605 | US$43,915 | US$194 | US$1,500 | 87% |
+| cervix_50_o | Pembro 100 mg q3w + chemo | cervix | 0.436 | US$22,174 | US$271 | US$1,500 | 82% |
+| crc_L_o | Pembro 200 mg q3w | crc | 0.495 | US$62,982 | US$70 | US$1,500 | 95% |
+| crc_50_o | Pembro 100 mg q3w | crc | 0.366 | US$32,545 | US$77 | US$1,500 | 95% |
+| hn_L_o | Nivo 3 mg/kg q2w | hn | 0.161 | US$15,581 | US$89 | US$982 | 91% |
+| hn_low_o | Nivo 20 mg q3w + metronomic | hn | 0.181 | US$1,925 | US$915 | US$982 | 7% |
+| l2_low_o | Nivo 20 mg q2w | l2 | 0.087 | US$1,443 | US$545 | US$982 | 44% |
 
-**Value of information over 5 years:** EVPI US$691,478. EVPPI by question:
+**Value of information over 5 years:** EVPI US$1,205,448. EVPPI by question:
 
 | Question | EVPPI |
 |---|---|
-| Does low-dose nivolumab + metronomic chemo replicate outside one Indian centre? | US$445,730 |
-| Does ultra-low-dose nivolumab 2nd line replicate (DELII)? | US$340,951 |
+| Does low-dose nivolumab + metronomic chemo replicate outside one Indian centre? | US$1,260,072 |
+| Does ultra-low-dose nivolumab 2nd line replicate (DELII)? | US$107,080 |
 
 Questions not listed have an EVPPI below US$1. EVPI and EVPPI are Monte Carlo estimates (3,000 samples); an EVPPI slightly above the EVPI means the two are about equal.
 
-### Threshold US$11,445 per HALY (3× GDP per capita)
+### Threshold US$15,006 per HALY (3× GDP per capita, World Bank 2025)
 
 **Funded portfolio**
 
 | Regimen | Indication | Patients/yr | Spend/yr | HALYs/yr |
 |---|---|---|---|---|
-| Biosimilar nivo 20 mg q3w + metronomic | Head and neck, recurrent/metastatic, palliative | 491 | US$387,694 | 88.8 |
-| Biosimilar nivo 20 mg q2w | Solid tumours, 2nd line after chemotherapy | 800 | US$473,761 | 69.9 |
+| Nivo 20 mg q3w + metronomic | Head and neck, recurrent/metastatic, palliative | 491 | US$944,939 | 88.8 |
 
-Total 158.7 HALYs a year for US$861,455. The same spend on label-dose regimens only: 25.8 HALYs (label-dose penalty 132.9 HALYs a year). Probability the portfolio does worse than label-only: 0%.
+Total 88.8 HALYs a year for US$944,939. The same spend on label-dose regimens only: 19.8 HALYs (label-dose penalty 69.0 HALYs a year). Probability the portfolio does worse than label-only: 0%.
 
 **Value-based price per 100 mg** (price at which cost per HALY equals the threshold)
 
 | Id | Regimen | Indication | HALYs/patient | Cost/patient now | Value-based price | Price now | Cut needed |
 |---|---|---|---|---|---|---|---|
-| nsclc_L_o | Pembro 200 mg q3w | nsclc | 0.830 | US$64,712 | US$344 | US$2,460 | 86% |
-| nsclc_75_o | Pembro 300 mg q6w | nsclc | 0.783 | US$48,502 | US$440 | US$2,460 | 82% |
-| nsclc_50_o | Pembro 100 mg q3w | nsclc | 0.686 | US$32,619 | US$562 | US$2,460 | 77% |
-| cervix_L_o | Pembro 200 mg q3w + chemo | cervix | 0.605 | US$71,751 | US$224 | US$2,460 | 91% |
-| cervix_50_o | Pembro 100 mg q3w + chemo | cervix | 0.436 | US$36,092 | US$315 | US$2,460 | 87% |
-| crc_L_o | Pembro 200 mg q3w | crc | 0.495 | US$101,952 | US$88 | US$2,460 | 96% |
-| crc_50_o | Pembro 100 mg q3w | crc | 0.366 | US$52,029 | US$103 | US$2,460 | 96% |
-| hn_L_o | Nivo 3 mg/kg q2w | hn | 0.161 | US$20,816 | US$104 | US$1,316 | 92% |
-| hn_L_b | Biosimilar nivo 3 mg/kg q2w | hn | 0.161 | US$5,367 | US$104 | US$329 | 69% |
-| hn_low_b | Biosimilar nivo 20 mg q3w + metronomic | hn | 0.181 | US$790 | US$1,065 | US$329 | 0% |
-| hn_low_o | Nivo 20 mg q3w + metronomic | hn | 0.181 | US$2,506 | US$1,065 | US$1,316 | 19% |
-| l2_low_b | Biosimilar nivo 20 mg q2w | l2 | 0.087 | US$592 | US$642 | US$329 | 0% |
-| l2_low_o | Nivo 20 mg q2w | l2 | 0.087 | US$1,880 | US$642 | US$1,316 | 51% |
+| nsclc_L_o | Pembro 200 mg q3w | nsclc | 0.830 | US$39,660 | US$457 | US$1,500 | 70% |
+| nsclc_75_o | Pembro 300 mg q6w | nsclc | 0.783 | US$29,714 | US$582 | US$1,500 | 61% |
+| nsclc_50_o | Pembro 100 mg q3w | nsclc | 0.686 | US$20,093 | US$749 | US$1,500 | 50% |
+| cervix_L_o | Pembro 200 mg q3w + chemo | cervix | 0.605 | US$43,915 | US$298 | US$1,500 | 80% |
+| cervix_50_o | Pembro 100 mg q3w + chemo | cervix | 0.436 | US$22,174 | US$422 | US$1,500 | 72% |
+| crc_L_o | Pembro 200 mg q3w | crc | 0.495 | US$62,982 | US$131 | US$1,500 | 91% |
+| crc_50_o | Pembro 100 mg q3w | crc | 0.366 | US$32,545 | US$167 | US$1,500 | 89% |
+| hn_L_o | Nivo 3 mg/kg q2w | hn | 0.161 | US$15,581 | US$140 | US$982 | 86% |
+| hn_low_o | Nivo 20 mg q3w + metronomic | hn | 0.181 | US$1,925 | US$1,435 | US$982 | 0% |
+| l2_low_o | Nivo 20 mg q2w | l2 | 0.087 | US$1,443 | US$880 | US$982 | 10% |
 
-**Value of information over 5 years:** EVPI US$444,973. EVPPI by question:
+**Value of information over 5 years:** EVPI US$1,738,824. EVPPI by question:
 
 | Question | EVPPI |
 |---|---|
-| Does low-dose nivolumab + metronomic chemo replicate outside one Indian centre? | US$383,181 |
-| Does ultra-low-dose nivolumab 2nd line replicate (DELII)? | US$179,477 |
+| Does low-dose nivolumab + metronomic chemo replicate outside one Indian centre? | US$1,194,388 |
+| Does ultra-low-dose nivolumab 2nd line replicate (DELII)? | US$859,641 |
+| Pembrolizumab label dose, lung | US$5,188 |
 
 Questions not listed have an EVPPI below US$1. EVPI and EVPPI are Monte Carlo estimates (3,000 samples); an EVPPI slightly above the EVPI means the two are about equal.
 
@@ -121,28 +106,24 @@ Questions not listed have an EVPPI below US$1. EVPI and EVPPI are Monte Carlo es
 
 | Regimen | Indication | Patients/yr | Spend/yr | HALYs/yr |
 |---|---|---|---|---|
-| Biosimilar nivo 20 mg q3w + metronomic | Head and neck, recurrent/metastatic, palliative | 491 | US$387,694 | 196.3 |
-| Biosimilar nivo 20 mg q2w | Solid tumours, 2nd line after chemotherapy | 800 | US$473,761 | 69.9 |
+| Nivo 20 mg q3w + metronomic | Head and neck, recurrent/metastatic, palliative | 491 | US$944,939 | 196.3 |
 
-Total 266.2 HALYs a year for US$861,455. The same spend on label-dose regimens only: 25.8 HALYs (label-dose penalty 240.5 HALYs a year). Probability the portfolio does worse than label-only: 0%.
+Total 196.3 HALYs a year for US$944,939. The same spend on label-dose regimens only: 19.8 HALYs (label-dose penalty 176.5 HALYs a year). Probability the portfolio does worse than label-only: 0%.
 
 **Value-based price per 100 mg** (price at which cost per HALY equals the threshold)
 
 | Id | Regimen | Indication | HALYs/patient | Cost/patient now | Value-based price | Price now | Cut needed |
 |---|---|---|---|---|---|---|---|
-| nsclc_L_o | Pembro 200 mg q3w | nsclc | 0.830 | US$64,712 | US$344 | US$2,460 | 86% |
-| nsclc_75_o | Pembro 300 mg q6w | nsclc | 0.783 | US$48,502 | US$440 | US$2,460 | 82% |
-| nsclc_50_o | Pembro 100 mg q3w | nsclc | 0.686 | US$32,619 | US$562 | US$2,460 | 77% |
-| cervix_L_o | Pembro 200 mg q3w + chemo | cervix | 0.605 | US$71,751 | US$224 | US$2,460 | 91% |
-| cervix_50_o | Pembro 100 mg q3w + chemo | cervix | 0.436 | US$36,092 | US$315 | US$2,460 | 87% |
-| crc_L_o | Pembro 200 mg q3w | crc | 0.495 | US$101,952 | US$88 | US$2,460 | 96% |
-| crc_50_o | Pembro 100 mg q3w | crc | 0.366 | US$52,029 | US$103 | US$2,460 | 96% |
-| hn_L_o | Nivo 3 mg/kg q2w | hn | 0.161 | US$20,816 | US$104 | US$1,316 | 92% |
-| hn_L_b | Biosimilar nivo 3 mg/kg q2w | hn | 0.161 | US$5,367 | US$104 | US$329 | 69% |
-| hn_low_b | Biosimilar nivo 20 mg q3w + metronomic | hn | 0.400 | US$790 | US$2,506 | US$329 | 0% |
-| hn_low_o | Nivo 20 mg q3w + metronomic | hn | 0.400 | US$2,506 | US$2,506 | US$1,316 | 0% |
-| l2_low_b | Biosimilar nivo 20 mg q2w | l2 | 0.087 | US$592 | US$642 | US$329 | 0% |
-| l2_low_o | Nivo 20 mg q2w | l2 | 0.087 | US$1,880 | US$642 | US$1,316 | 51% |
+| nsclc_L_o | Pembro 200 mg q3w | nsclc | 0.830 | US$39,660 | US$457 | US$1,500 | 70% |
+| nsclc_75_o | Pembro 300 mg q6w | nsclc | 0.783 | US$29,714 | US$582 | US$1,500 | 61% |
+| nsclc_50_o | Pembro 100 mg q3w | nsclc | 0.686 | US$20,093 | US$749 | US$1,500 | 50% |
+| cervix_L_o | Pembro 200 mg q3w + chemo | cervix | 0.605 | US$43,915 | US$298 | US$1,500 | 80% |
+| cervix_50_o | Pembro 100 mg q3w + chemo | cervix | 0.436 | US$22,174 | US$422 | US$1,500 | 72% |
+| crc_L_o | Pembro 200 mg q3w | crc | 0.495 | US$62,982 | US$131 | US$1,500 | 91% |
+| crc_50_o | Pembro 100 mg q3w | crc | 0.366 | US$32,545 | US$167 | US$1,500 | 89% |
+| hn_L_o | Nivo 3 mg/kg q2w | hn | 0.161 | US$15,581 | US$140 | US$982 | 86% |
+| hn_low_o | Nivo 20 mg q3w + metronomic | hn | 0.400 | US$1,925 | US$3,325 | US$982 | 0% |
+| l2_low_o | Nivo 20 mg q2w | l2 | 0.087 | US$1,443 | US$880 | US$982 | 10% |
 
 ### Pembrolizumab biosimilar available at US$500 per 100 mg (scenario)
 
@@ -151,132 +132,133 @@ Total 266.2 HALYs a year for US$861,455. The same spend on label-dose regimens o
 | Regimen | Indication | Patients/yr | Spend/yr | HALYs/yr |
 |---|---|---|---|---|
 | Biosimilar pembro 100 mg q3w | Lung, 1st line, PD-L1 ≥50% | 264 | US$1,860,787 | 181.2 |
-| Biosimilar nivo 20 mg q3w + metronomic | Head and neck, recurrent/metastatic, palliative | 491 | US$387,694 | 88.8 |
-| Biosimilar nivo 20 mg q2w | Solid tumours, 2nd line after chemotherapy | 800 | US$473,761 | 69.9 |
+| Nivo 20 mg q3w + metronomic | Head and neck, recurrent/metastatic, palliative | 491 | US$944,939 | 88.8 |
 
-Total 339.9 HALYs a year for US$2,722,242. The same spend on label-dose regimens only: 166.6 HALYs (label-dose penalty 173.3 HALYs a year). Probability the portfolio does worse than label-only: 0%.
+Total 270.0 HALYs a year for US$2,805,727. The same spend on label-dose regimens only: 171.7 HALYs (label-dose penalty 98.3 HALYs a year). Probability the portfolio does worse than label-only: 0%.
 
 **Value-based price per 100 mg** (price at which cost per HALY equals the threshold)
 
 | Id | Regimen | Indication | HALYs/patient | Cost/patient now | Value-based price | Price now | Cut needed |
 |---|---|---|---|---|---|---|---|
-| nsclc_L_o | Pembro 200 mg q3w | nsclc | 0.830 | US$64,712 | US$344 | US$2,460 | 86% |
-| nsclc_75_o | Pembro 300 mg q6w | nsclc | 0.783 | US$48,502 | US$440 | US$2,460 | 82% |
-| nsclc_50_o | Pembro 100 mg q3w | nsclc | 0.686 | US$32,619 | US$562 | US$2,460 | 77% |
-| cervix_L_o | Pembro 200 mg q3w + chemo | cervix | 0.605 | US$71,751 | US$224 | US$2,460 | 91% |
-| cervix_50_o | Pembro 100 mg q3w + chemo | cervix | 0.436 | US$36,092 | US$315 | US$2,460 | 87% |
-| crc_L_o | Pembro 200 mg q3w | crc | 0.495 | US$101,952 | US$88 | US$2,460 | 96% |
-| crc_50_o | Pembro 100 mg q3w | crc | 0.366 | US$52,029 | US$103 | US$2,460 | 96% |
-| hn_L_o | Nivo 3 mg/kg q2w | hn | 0.161 | US$20,816 | US$104 | US$1,316 | 92% |
-| hn_L_b | Biosimilar nivo 3 mg/kg q2w | hn | 0.161 | US$5,367 | US$104 | US$329 | 69% |
-| hn_low_b | Biosimilar nivo 20 mg q3w + metronomic | hn | 0.181 | US$790 | US$1,065 | US$329 | 0% |
-| hn_low_o | Nivo 20 mg q3w + metronomic | hn | 0.181 | US$2,506 | US$1,065 | US$1,316 | 19% |
-| l2_low_b | Biosimilar nivo 20 mg q2w | l2 | 0.087 | US$592 | US$642 | US$329 | 0% |
-| l2_low_o | Nivo 20 mg q2w | l2 | 0.087 | US$1,880 | US$642 | US$1,316 | 51% |
+| nsclc_L_o | Pembro 200 mg q3w | nsclc | 0.830 | US$39,660 | US$457 | US$1,500 | 70% |
+| nsclc_75_o | Pembro 300 mg q6w | nsclc | 0.783 | US$29,714 | US$582 | US$1,500 | 61% |
+| nsclc_50_o | Pembro 100 mg q3w | nsclc | 0.686 | US$20,093 | US$749 | US$1,500 | 50% |
+| nsclc_L_b | Biosimilar pembro 200 mg q3w | nsclc | 0.830 | US$13,571 | US$457 | US$500 | 9% |
+| nsclc_50_b | Biosimilar pembro 100 mg q3w | nsclc | 0.686 | US$7,048 | US$749 | US$500 | 0% |
+| cervix_L_o | Pembro 200 mg q3w + chemo | cervix | 0.605 | US$43,915 | US$298 | US$1,500 | 80% |
+| cervix_50_o | Pembro 100 mg q3w + chemo | cervix | 0.436 | US$22,174 | US$422 | US$1,500 | 72% |
+| cervix_L_b | Biosimilar pembro 200 mg q3w + chemo | cervix | 0.605 | US$14,927 | US$298 | US$500 | 40% |
+| cervix_50_b | Biosimilar pembro 100 mg q3w + chemo | cervix | 0.436 | US$7,680 | US$422 | US$500 | 16% |
+| crc_L_o | Pembro 200 mg q3w | crc | 0.495 | US$62,982 | US$131 | US$1,500 | 91% |
+| crc_50_o | Pembro 100 mg q3w | crc | 0.366 | US$32,545 | US$167 | US$1,500 | 89% |
+| crc_L_b | Biosimilar pembro 200 mg q3w | crc | 0.495 | US$22,399 | US$131 | US$500 | 74% |
+| hn_L_o | Nivo 3 mg/kg q2w | hn | 0.161 | US$15,581 | US$140 | US$982 | 86% |
+| hn_low_o | Nivo 20 mg q3w + metronomic | hn | 0.181 | US$1,925 | US$1,435 | US$982 | 0% |
+| l2_low_o | Nivo 20 mg q2w | l2 | 0.087 | US$1,443 | US$880 | US$982 | 10% |
 
 ## One-way sensitivity of the value-based price per 100 mg (1× GDP per capita)
 
-### Biosimilar nivo 20 mg q3w + metronomic (hn_low_b): base US$262
+### Biosimilar nivo 20 mg q3w + metronomic (hn_low_b): base US$382
 
 | Input changed | Low case | High case |
 |---|---|---|
-| Threshold | US$68 | US$649 |
-| Single-centre shrinkage | US$262 | US$742 |
-| Treatment duration (×0.7 to ×1.3) | US$173 | US$428 |
-| Cost per infusion | US$137 | US$324 |
-| Trial effect kept in practice | US$183 | US$346 |
-| Utility weight | US$185 | US$314 |
-| Discount rate | US$241 | US$285 |
-| Time horizon (years) | US$247 | US$262 |
-| Survival-tail calibration | US$262 | US$262 |
-| Reduced-dose priors (ρ mean ±0.1) | US$262 | US$262 |
+| Threshold | US$129 | US$890 |
+| Single-centre shrinkage | US$382 | US$1,012 |
+| Treatment duration (×0.7 to ×1.3) | US$265 | US$600 |
+| Trial effect kept in practice | US$279 | US$492 |
+| Cost per infusion | US$257 | US$445 |
+| Utility weight | US$281 | US$450 |
+| Discount rate | US$355 | US$413 |
+| Time horizon (years) | US$363 | US$383 |
+| Survival-tail calibration | US$382 | US$382 |
+| Reduced-dose priors (ρ mean ±0.1) | US$382 | US$382 |
 
-### Biosimilar nivo 20 mg q2w (l2_low_b): base US$126
-
-| Input changed | Low case | High case |
-|---|---|---|
-| Threshold | US$0 | US$376 |
-| Cost per infusion | US$1 | US$188 |
-| Treatment duration (×0.7 to ×1.3) | US$68 | US$233 |
-| Trial effect kept in practice | US$77 | US$176 |
-| Utility weight | US$75 | US$159 |
-| Discount rate | US$117 | US$135 |
-| Time horizon (years) | US$125 | US$126 |
-| Single-centre shrinkage | US$126 | US$126 |
-| Survival-tail calibration | US$126 | US$126 |
-| Reduced-dose priors (ρ mean ±0.1) | US$126 | US$126 |
-
-### Pembro 300 mg q6w (nsclc_75_o): base US$135
+### Biosimilar nivo 20 mg q2w (l2_low_b): base US$204
 
 | Input changed | Low case | High case |
 |---|---|---|
-| Threshold | US$58 | US$289 |
-| Time horizon (years) | US$74 | US$224 |
-| Treatment duration (×0.7 to ×1.3) | US$102 | US$197 |
-| Trial effect kept in practice | US$104 | US$167 |
-| Survival-tail calibration | US$80 | US$135 |
-| Utility weight | US$104 | US$156 |
-| Discount rate | US$117 | US$157 |
-| Reduced-dose priors (ρ mean ±0.1) | US$117 | US$153 |
-| Cost per infusion | US$127 | US$139 |
-| Single-centre shrinkage | US$135 | US$135 |
+| Threshold | US$39 | US$532 |
+| Treatment duration (×0.7 to ×1.3) | US$128 | US$344 |
+| Cost per infusion | US$79 | US$266 |
+| Trial effect kept in practice | US$140 | US$269 |
+| Utility weight | US$138 | US$247 |
+| Discount rate | US$192 | US$216 |
+| Time horizon (years) | US$202 | US$204 |
+| Single-centre shrinkage | US$204 | US$204 |
+| Survival-tail calibration | US$204 | US$204 |
+| Reduced-dose priors (ρ mean ±0.1) | US$204 | US$204 |
 
-### Pembro 100 mg q3w (nsclc_50_o): base US$162
-
-| Input changed | Low case | High case |
-|---|---|---|
-| Threshold | US$61 | US$365 |
-| Time horizon (years) | US$82 | US$278 |
-| Treatment duration (×0.7 to ×1.3) | US$119 | US$242 |
-| Trial effect kept in practice | US$122 | US$204 |
-| Survival-tail calibration | US$89 | US$162 |
-| Utility weight | US$122 | US$189 |
-| Discount rate | US$138 | US$191 |
-| Reduced-dose priors (ρ mean ±0.1) | US$136 | US$188 |
-| Cost per infusion | US$137 | US$175 |
-| Single-centre shrinkage | US$162 | US$162 |
-
-### Pembro 200 mg q3w (nsclc_L_o): base US$102
+### Pembro 300 mg q6w (nsclc_75_o): base US$183
 
 | Input changed | Low case | High case |
 |---|---|---|
-| Threshold | US$41 | US$224 |
-| Time horizon (years) | US$53 | US$173 |
-| Treatment duration (×0.7 to ×1.3) | US$76 | US$151 |
-| Trial effect kept in practice | US$78 | US$128 |
-| Survival-tail calibration | US$58 | US$102 |
-| Utility weight | US$78 | US$118 |
-| Discount rate | US$88 | US$120 |
-| Cost per infusion | US$89 | US$108 |
-| Single-centre shrinkage | US$102 | US$102 |
-| Reduced-dose priors (ρ mean ±0.1) | US$102 | US$102 |
+| Threshold | US$82 | US$384 |
+| Time horizon (years) | US$102 | US$299 |
+| Treatment duration (×0.7 to ×1.3) | US$139 | US$265 |
+| Trial effect kept in practice | US$143 | US$225 |
+| Survival-tail calibration | US$110 | US$183 |
+| Utility weight | US$143 | US$210 |
+| Discount rate | US$159 | US$212 |
+| Reduced-dose priors (ρ mean ±0.1) | US$159 | US$207 |
+| Cost per infusion | US$175 | US$187 |
+| Single-centre shrinkage | US$183 | US$183 |
 
-### Pembro 200 mg q3w + chemo (cervix_L_o): base US$65
+### Pembro 100 mg q3w (nsclc_50_o): base US$225
 
 | Input changed | Low case | High case |
 |---|---|---|
-| Threshold | US$25 | US$144 |
-| Treatment duration (×0.7 to ×1.3) | US$47 | US$98 |
-| Trial effect kept in practice | US$49 | US$81 |
-| Time horizon (years) | US$40 | US$71 |
-| Utility weight | US$49 | US$75 |
-| Cost per infusion | US$52 | US$71 |
-| Discount rate | US$56 | US$75 |
-| Single-centre shrinkage | US$65 | US$65 |
-| Survival-tail calibration | US$65 | US$65 |
-| Reduced-dose priors (ρ mean ±0.1) | US$65 | US$65 |
+| Threshold | US$92 | US$491 |
+| Time horizon (years) | US$120 | US$377 |
+| Treatment duration (×0.7 to ×1.3) | US$167 | US$332 |
+| Trial effect kept in practice | US$173 | US$280 |
+| Survival-tail calibration | US$129 | US$225 |
+| Utility weight | US$172 | US$260 |
+| Discount rate | US$194 | US$263 |
+| Reduced-dose priors (ρ mean ±0.1) | US$190 | US$259 |
+| Cost per infusion | US$200 | US$238 |
+| Single-centre shrinkage | US$225 | US$225 |
+
+### Pembro 200 mg q3w (nsclc_L_o): base US$140
+
+| Input changed | Low case | High case |
+|---|---|---|
+| Threshold | US$60 | US$300 |
+| Time horizon (years) | US$75 | US$233 |
+| Treatment duration (×0.7 to ×1.3) | US$105 | US$205 |
+| Trial effect kept in practice | US$108 | US$174 |
+| Survival-tail calibration | US$82 | US$140 |
+| Utility weight | US$108 | US$161 |
+| Discount rate | US$121 | US$163 |
+| Cost per infusion | US$128 | US$146 |
+| Single-centre shrinkage | US$140 | US$140 |
+| Reduced-dose priors (ρ mean ±0.1) | US$140 | US$140 |
+
+### Pembro 200 mg q3w + chemo (cervix_L_o): base US$89
+
+| Input changed | Low case | High case |
+|---|---|---|
+| Threshold | US$37 | US$194 |
+| Treatment duration (×0.7 to ×1.3) | US$66 | US$133 |
+| Trial effect kept in practice | US$69 | US$110 |
+| Time horizon (years) | US$57 | US$98 |
+| Utility weight | US$69 | US$103 |
+| Discount rate | US$78 | US$103 |
+| Cost per infusion | US$77 | US$96 |
+| Single-centre shrinkage | US$89 | US$89 |
+| Survival-tail calibration | US$89 | US$89 |
+| Reduced-dose priors (ρ mean ±0.1) | US$89 | US$89 |
 
 ## Health bought at each budget (3× GDP per capita threshold)
 
 | Budget per year | HALYs, any regimen | HALYs, label doses only |
 |---|---|---|
 | US$0 | 0.0 | 0.0 |
-| US$1,000,000 | 172.2 | 0.0 |
-| US$2,000,000 | 269.6 | 0.0 |
-| US$3,000,000 | 339.9 | 0.0 |
-| US$4,000,000 | 339.9 | 0.0 |
-| US$5,000,000 | 339.9 | 0.0 |
-| US$6,000,000 | 339.9 | 0.0 |
-| US$7,000,000 | 339.9 | 0.0 |
-| US$8,000,000 | 339.9 | 0.0 |
-| US$9,000,000 | 339.9 | 0.0 |
+| US$1,000,000 | 88.8 | 0.0 |
+| US$2,000,000 | 88.8 | 0.0 |
+| US$3,000,000 | 88.8 | 0.0 |
+| US$4,000,000 | 88.8 | 0.0 |
+| US$5,000,000 | 88.8 | 0.0 |
+| US$6,000,000 | 88.8 | 0.0 |
+| US$7,000,000 | 88.8 | 0.0 |
+| US$8,000,000 | 88.8 | 0.0 |
+| US$9,000,000 | 88.8 | 0.0 |

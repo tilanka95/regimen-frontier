@@ -1,11 +1,23 @@
 {
   "name": "regimen-frontier",
   "displayName": "Regimen Frontier",
-  "version": "0.3.1",
-  "description": "Budget-constrained value analysis of cancer immunotherapy regimens: which dose, schedule and product (originator or biosimilar) to fund, the value-based price per 100 mg, the health lost by funding label doses only, and which evidence gap is worth a trial. Results come from a tested open-source engine. For payers, HTA analysts and researchers; not clinical advice.",
-  "author": { "name": "Tilanka Kalanapriya Dahanayake", "url": "https://github.com/tilanka95" },
+  "version": "0.4.0",
+  "description": "A global instrument for the value and price of cancer immunotherapy regimens: what each dose, schedule and product (originator or biosimilar) is worth per 100 mg in 174 countries at their own cost-effectiveness thresholds, public prices against value, which regimens a payer should fund under a budget, and which evidence gap is worth a trial. Every number computed by a tested open-source engine from sourced inputs. For payers, HTA analysts, global health agencies, manufacturers and researchers; not clinical advice.",
+  "author": {
+    "name": "Tilanka Kalanapriya Dahanayake",
+    "url": "https://github.com/tilanka95"
+  },
   "homepage": "https://github.com/tilanka95/regimen-frontier",
   "repository": "https://github.com/tilanka95/regimen-frontier",
   "license": "MIT",
-  "keywords": ["health-economics", "oncology", "immunotherapy", "health-technology-assessment", "value-of-information", "biosimilars", "dose-optimisation"]
+  "keywords": [
+    "health-economics",
+    "oncology",
+    "immunotherapy",
+    "health-technology-assessment",
+    "value-of-information",
+    "biosimilars",
+    "dose-optimisation",
+    "global-health"
+  ]
 }

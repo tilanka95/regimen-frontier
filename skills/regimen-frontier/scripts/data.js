@@ -2,7 +2,7 @@
    Every number carries a provenance tag: V = verified from a cited source, D = derived from verified numbers by a stated rule,
    A = assumption to be replaced with local data, S = scenario (a possible future, not today's fact). */
 (function (root) {
-  const INR_PER_USD = 88; // A: approximate 2026 rate
+  const INR_PER_USD = 87.15; // V: 2025 annual average, 87.1468 rupees per US$ (Federal Reserve series AEXINUS)
   const usd = inr => Math.round(inr / INR_PER_USD * 100) / 100;
 
   const SOURCES = {
@@ -19,9 +19,18 @@
     dedication: { t: 'DEDICATION-1 interim analysis, ESMO 2024 abstract 1258MO', u: 'https://oncologypro.esmo.org/meeting-resources/esmo-congress-2024/low-dose-versus-standard-dose-pembrolizumab-for-treatment-of-stage-iv-stage-non-small-cell-lung-carcinoma-results-of-the-pre-planned-interim-analy' },
     lowdoseSR: { t: 'Jiménez-Labaig et al. Systematic review of low-dose PD-(L)1 strategies. Eur J Cancer 2025', u: 'https://pubmed.ncbi.nlm.nih.gov/40513286/' },
     tishtha: { t: 'Zydus Tishtha (nivolumab biosimilar) India launch prices, Jan 2026', u: 'https://www.pharmatutor.org/articles/2026/zydus-vs-dr-reddys-nivolumab-biosimilar-competition-expands-in-indias-cancer-immunotherapy-market' },
+    josephlung: { t: 'Joseph, Kularatna, Senanayake. Cost-effectiveness of neoadjuvant and adjuvant novel cancer therapies in stage II-III NSCLC in Sri Lanka. BMJ Oncol 2026;5:e001046 (supplement: drug course costs)', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13295783/' },
+    nmrareg: { t: 'NMRA valid registrations list, 18 Nov 2026 (Pembroxim pembrolizumab NP5331M)', u: 'https://www.nmra.gov.lk/' },
     joseph: { t: 'Joseph et al. Wisely frugal: budget impact of novel cancer therapeutics in Sri Lanka. ecancer 2025', u: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12426496/' },
     ochalek: { t: 'Ochalek, Lomas, Claxton. Estimating health opportunity costs in LMICs. BMJ Glob Health 2018', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6231096' },
     dechartres: { t: 'Dechartres et al. Single-center trials show larger treatment effects than multicenter trials. Ann Intern Med 2011', u: 'https://read.qxmd.com/read/21727292/single-center-trials-show-larger-treatment-effects-than-multicenter-trials-evidence-from-a-meta-epidemiologic-study' },
+    wbgdp: { t: 'World Bank GDP per capita, current US$, 2025 (via FRED series PCAGDPLKA646NWDB, PCAGDPINA646NWDB, PCAGDPGBA646NWDB)', u: 'https://fred.stlouisfed.org/series/PCAGDPLKA646NWDB' },
+    fx: { t: 'Exchange rates, 2025 annual averages (FRED AEXINUS 87.1468 INR/US$, AEXUSUK 1.3192 US$/GBP)', u: 'https://fred.stlouisfed.org/series/AEXINUS' },
+    globocanIN: { t: 'GLOBOCAN 2024 India fact sheet (IARC)', u: 'https://gco.iarc.who.int/media/globocan/factsheets/populations/356-india-fact-sheet.pdf' },
+    globocanUK: { t: 'GLOBOCAN 2024 United Kingdom fact sheet (IARC)', u: 'https://gco.iarc.who.int/media/globocan/factsheets/populations/826-united-kingdom-fact-sheet.pdf' },
+    bnfPembro: { t: 'NICE TA1145: pembrolizumab list price £2,630 per 100 mg vial (BNF, March 2026)', u: 'https://www.nice.org.uk/guidance/ta1145/chapter/2-Information-about-pembrolizumab' },
+    bnfNivo: { t: 'NICE TA1127: nivolumab list price £439 per 40 mg vial (BNF, November 2025)', u: 'https://www.nice.org.uk/guidance/TA1127/chapter/2-information-about-nivolumab' },
+    niceThreshold: { t: 'NICE: changes to cost-effectiveness thresholds (£25,000 to £35,000 per QALY, from April 2026)', u: 'https://www.nice.org.uk/news/articles/changes-to-nice-s-cost-effectiveness-thresholds-take-effect' },
     naci: { t: 'Naci, Murphy, Woods, Lomas, Wei, Papanicolas. Population-health impact of new drugs recommended by NICE, 2000-20. Lancet 2025;405:50-60', u: 'https://lse.ac.uk/News/Latest-news-from-LSE/2024/l-December-2024/More-health-lost-than-gained-from-NHS-new-medicine-spending' }
   };
 
@@ -62,14 +71,14 @@
         question: 'Does ultra-low-dose nivolumab 2nd line replicate (DELII)?', evidence: 'Phase 3 RCT, n=500, vs docetaxel/paclitaxel' }
     ],
     products: [
-      { id: 'pembro_orig', name: 'Pembrolizumab (originator)', kind: 'V', vials: [{ mg: 100, usd: usd(216500) }], firstYearCapUSD: usd(1082500),
-        prov: 'V: India MRP ₹2,16,500 per 100 mg (NPPA list, 18 Nov 2026, as reported), converted at ₹88 per US$ (A). Sri Lankan public tender price not found; replace when available. Access-programme cap (S, reported by an Indian clinic): pay for the first five 200 mg cycles (₹10,82,500), rest of year one free.' },
-      { id: 'pembro_bios', name: 'Pembrolizumab biosimilar (scenario)', kind: 'S', available: false, vials: [{ mg: 100, usd: 500 }],
-        prov: 'S: 25% of originator, mirroring the nivolumab biosimilar discount. Not yet on the market; Samsung Bioepis SB27 met its phase 3 endpoint in 2026.' },
-      { id: 'nivo_orig', name: 'Nivolumab (originator)', kind: 'D', vials: [{ mg: 40, usd: usd(13950 * 4) }, { mg: 100, usd: usd(28950 * 4) }],
-        prov: 'D: 4× the biosimilar price, from the launch claim that the biosimilar costs one quarter of the reference product in India.' },
-      { id: 'nivo_bios', name: 'Nivolumab biosimilar (India, Tishtha)', kind: 'V', vials: [{ mg: 40, usd: usd(13950) }, { mg: 100, usd: usd(28950) }],
-        prov: 'V: ₹13,950 per 40 mg and ₹28,950 per 100 mg (Jan 2026 launch), converted at ₹88 per US$ (A). Availability in Sri Lanka not confirmed.' }
+      { id: 'pembro_orig', name: 'Pembrolizumab (Sri Lanka private market, Pembroxim)', kind: 'D', vials: [{ mg: 100, usd: 1500 }],
+        prov: 'D: US$1,500 per 100 mg (2024 US$) = US$51,000 one-year perioperative course ÷ 3,400 mg (17 doses of 200 mg, KEYNOTE-671 schedule; dose count is our assumption). Course cost: Joseph et al. BMJ Oncol 2026, supplement, Sri Lankan private-sector price of the registered pembrolizumab product. Not a tender price; the state sector does not buy immunotherapy. Pembroxim (Beacon, Bangladesh) is the pembrolizumab product on the NMRA register (NP5331M, Nov 2026); its leaflet gives no comparability data with Keytruda.' },
+      { id: 'pembro_bios', name: 'Pembrolizumab, deeper-discount biosimilar (scenario)', kind: 'S', available: false, vials: [{ mg: 100, usd: 500 }],
+        prov: 'S: US$500 per 100 mg, a third of today\'s Sri Lankan private price, as quality-assured biosimilars (e.g. Samsung Bioepis, Formycon/Zydus) reach the region. Not on the market today.' },
+      { id: 'nivo_orig', name: 'Nivolumab originator (Opdivo, Sri Lanka private market)', kind: 'D', vials: [{ mg: 40, usd: 392.6 }, { mg: 100, usd: 981.5 }],
+        prov: 'D: US$981.5 per 100 mg (2024 US$) = US$10,600 neoadjuvant course ÷ 1,080 mg (3 doses of 360 mg, CheckMate 816 schedule; dose count is our assumption). Course cost: Joseph et al. BMJ Oncol 2026, supplement, Sri Lankan private-sector price of the originator. 40 mg vial priced pro rata (A). Not a tender price.' },
+      { id: 'nivo_bios', name: 'Nivolumab biosimilar at Indian launch price (not registered in Sri Lanka)', kind: 'S', available: false, vials: [{ mg: 40, usd: usd(13950) }, { mg: 100, usd: usd(28950) }],
+        prov: 'S for Sri Lanka: Zydus Tishtha India launch prices ₹13,950 per 40 mg and ₹28,950 per 100 mg (Jan 2026, V for India), converted at ₹87.15 per US$ (2025 average). No nivolumab biosimilar was found on the NMRA register (Nov 2026), so this is an import scenario.' }
     ],
     regimens: [
       { id: 'nsclc_L_o', indication: 'nsclc', effect: 'nsclc_label', product: 'pembro_orig', label: true, name: 'Pembro 200 mg q3w', mg: 200, cycleWeeks: 3, durationMonths: 9 },
@@ -95,7 +104,7 @@
 
   const defaults = {
     budget: 3000000,      // A: new annual money for immunotherapy, US$
-    threshold: 3815,      // V (as used by Joseph et al. 2025): 1× GDP per capita, US$ per health-adjusted life-year. Ochalek et al. suggest true opportunity cost is often lower.
+    threshold: 5002,      // V: 1× Sri Lanka GDP per capita 2025 (World Bank, US$5,002.08), US$ per health-adjusted life-year. Ochalek et al. suggest true opportunity cost is often lower.
     useThreshold: true,   // do not fund anything that buys health more expensively than the threshold
     horizon: 10, discount: 0.03, utility: 0.75, // A
     attenuation: 0.85,    // A: share of the trial log-hazard-ratio realised in routine care
@@ -115,6 +124,46 @@
     }
   };
 
-  const api = { model, defaults, SOURCES, INR_PER_USD };
+
+  // ---------- country cards ----------
+  // Each card changes only what can be sourced for that country: incidence (GLOBOCAN 2024), threshold, and drug prices.
+  // Eligible-patient fractions, the second-line population, infusion and test costs keep the worked example's assumptions (A).
+  const FR = { nsclc: 0.85 * 0.65 * 0.30 * 0.5, cervix: 0.40 * 0.85 * 0.5, crc: 0.25 * 0.05 * 0.5, hn: 0.40 * 0.5 };
+  const nFrom = (g, all) => ({ nsclc: Math.round(g.lung * FR.nsclc), cervix: Math.round(g.cervix * FR.cervix), crc: Math.round(g.crc * FR.crc), hn: Math.round(g.oral * FR.hn), l2: Math.round(800 * all / 43428) });
+  const GBP = 1.3192; // V: US$ per £, 2025 average
+  const countries = {
+    LK: { name: 'Sri Lanka', income: 'Upper-middle income (World Bank, July 2026)', gdp: 5002, thresholds: [{ label: '1× GDP per capita', usd: 5002 }, { label: '3× GDP per capita', usd: 15006 }],
+      priceNote: 'Sri Lankan private-market prices derived from Joseph et al. BMJ Oncol 2026 (no public tender prices exist; the state sector does not buy immunotherapy).', patch: {} },
+    IN: { name: 'India', income: 'Lower-middle income', gdp: 2702, thresholds: [{ label: '1× GDP per capita', usd: 2702 }, { label: '3× GDP per capita', usd: 8106 }],
+      priceNote: 'Indian list prices: pembrolizumab NPPA (Nov 2026, as reported); biosimilar nivolumab Tishtha launch price (Jan 2026); originator nivolumab derived as 4× the biosimilar.',
+      incidence: { lung: 112659, cervix: 79360, crc: 83577, oral: 205878, all: 1562581, src: 'globocanIN' },
+      products: {
+        pembro_orig: { name: 'Pembrolizumab (originator, India MRP)', kind: 'V', vials: [{ mg: 100, usd: usd(216500) }], prov: 'V: India MRP ₹2,16,500 per 100 mg (NPPA revision, Nov 2026, as reported), at ₹87.15 per US$.' },
+        pembro_bios: { available: false },
+        nivo_orig: { name: 'Nivolumab (originator, India)', kind: 'D', vials: [{ mg: 40, usd: usd(13950 * 4) }, { mg: 100, usd: usd(28950 * 4) }], prov: 'D: 4× the biosimilar price, from the launch claim that the biosimilar costs a quarter of the reference product.' },
+        nivo_bios: { name: 'Nivolumab biosimilar (India, Tishtha)', kind: 'V', available: true, vials: [{ mg: 40, usd: usd(13950) }, { mg: 100, usd: usd(28950) }], prov: 'V: ₹13,950 per 40 mg and ₹28,950 per 100 mg (Jan 2026 launch), at ₹87.15 per US$.' } } },
+    GB: { name: 'United Kingdom', income: 'High income', gdp: 57602, thresholds: [{ label: 'NICE lower bound, £25,000', usd: Math.round(25000 * GBP) }, { label: 'NICE upper bound, £35,000', usd: Math.round(35000 * GBP) }],
+      priceNote: 'UK list prices (BNF, quoted by NICE); the NHS pays confidential discounted prices that are not public.',
+      incidence: { lung: 54541, cervix: 3309, crc: 47318, oral: 5839, all: 458379, src: 'globocanUK' },
+      products: {
+        pembro_orig: { name: 'Pembrolizumab (Keytruda, UK list price)', kind: 'V', vials: [{ mg: 100, usd: Math.round(2630 * GBP * 100) / 100 }], prov: 'V: £2,630 per 100 mg vial excluding VAT (BNF, March 2026, quoted in NICE TA1145), at US$1.3192 per £. Confidential NHS discounts not included.' },
+        pembro_bios: { available: false },
+        nivo_orig: { name: 'Nivolumab (Opdivo, UK list price)', kind: 'V', vials: [{ mg: 40, usd: Math.round(439 * GBP * 100) / 100 }, { mg: 100, usd: Math.round(1097.5 * GBP * 100) / 100 }], prov: 'V: £439 per 40 mg vial excluding VAT (BNF, November 2025, quoted in NICE TA1127), at US$1.3192 per £; 100 mg vial priced pro rata (D). Confidential NHS discounts not included.' },
+        nivo_bios: { available: false } } }
+  };
+  function buildCountry(id) {
+    const c = countries[id]; if (!c) throw new Error('unknown country ' + id);
+    const m = JSON.parse(JSON.stringify(model)), P = JSON.parse(JSON.stringify(defaults));
+    m.country = c.name;
+    if (c.incidence) {
+      const N = nFrom(c.incidence, c.incidence.all), src = SOURCES[c.incidence.src].t;
+      m.indications.forEach(i => { i.N = N[i.id]; i.prov = i.id === 'l2' ? `A: worked example's 800 scaled by all-cancer incidence (${c.incidence.all.toLocaleString('en-US')} new cases, ${src}).` : `Incidence from ${src} × the worked example's assumed fractions (A).`; });
+    }
+    if (c.products) m.products.forEach(p => { if (c.products[p.id]) Object.assign(p, c.products[p.id]); });
+    P.threshold = c.thresholds[0].usd; P.budget = 1e12;
+    return { model: m, P, card: c };
+  }
+
+  const api = { model, defaults, SOURCES, INR_PER_USD, countries, buildCountry };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RFDATA = api;
 })(typeof window !== 'undefined' ? window : globalThis);

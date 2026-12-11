@@ -1,6 +1,6 @@
 ---
 name: regimen-frontier
-description: Budget-constrained value analysis of cancer immunotherapy regimens (drug, indication, dose, schedule, originator or biosimilar). Use when someone asks which PD-1 inhibitor regimens a health system or payer should fund under a budget, what price per 100 mg a regimen is worth, how much health is lost by funding only label doses, whether reduced-dose or biosimilar nivolumab or pembrolizumab is worth it, or which dose-optimisation trial has the highest value of information. Ships with a Sri Lanka worked example and accepts a user's own country scenario.
+description: Budget-constrained value analysis of cancer immunotherapy regimens (drug, indication, dose, schedule, originator or biosimilar). Use when someone asks which PD-1 inhibitor regimens a health system or payer should fund under a budget, what price per 100 mg a regimen is worth, how much health is lost by funding only label doses, whether reduced-dose or biosimilar nivolumab or pembrolizumab is worth it, or which dose-optimisation trial has the highest value of information. Covers 174 countries (value-based price at each country's estimated threshold), country cases with sourced prices, and a user's own scenario.
 ---
 
 # Regimen Frontier
@@ -32,7 +32,7 @@ Add `--json` to any command for machine-readable output. Settings for `--set` in
 
 ## Workflow
 
-1. **Work out the question.** Which country or payer, what budget, what threshold (the default is 1× Sri Lanka GDP per capita, US$3,815 per health-adjusted life-year), and which regimens. If the user gives none of these, run the worked example and say clearly that it is the Sri Lanka demonstration.
+1. **Work out the question.** Which country or payer, what budget, what threshold, and which regimens. For what a regimen is worth across countries, run `node scripts/rf.js world <regimenId> [--price N]`. For a full country case run `summary --country LK|IN|GB`. Do not assume a country; if none is given, start from the world view.
 2. **For a user's own setting, build a scenario.** Run `template`, then fill in the user's own figures: eligible patients, local prices per vial, infusion cost, budget and threshold. Read `references/scenario-format.md` for the fields. Ask the user for local prices rather than guessing them. Record a source for each number in its `prov` field, and tag anything that is a guess as an assumption.
 3. **Run** `summary`, and `sensitivity` for any regimen the decision hinges on.
 4. **Report** in this order:
@@ -59,5 +59,5 @@ For the method, read `references/methods.md`. For what each input is and where i
 ## Limits to state when relevant
 
 - **Survival model.** Exponential, with mixture-cure tail calibration only where a trial reports overall survival at 3 years or more.
-- **Bundled prices.** Indian list prices converted at ₹88 per US$. Sri Lankan tender prices were not public.
+- **Bundled prices.** Sri Lanka: private-market prices derived from Joseph et al. BMJ Oncol 2026 (no public tender prices exist). Country cases and the world view use sourced public list or ceiling prices; confidential discounts are usually lower.
 - **Not modelled.** Equity weights, and the regulatory or liability costs of off-label doses.

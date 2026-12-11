@@ -1,8 +1,8 @@
 {
   "name": "regimen-frontier-engine",
   "displayName": "Regimen Frontier (engine, Claude Code and Cowork)",
-  "version": "0.3.1",
-  "description": "Regimen Frontier with its tested engine bundled, so Claude can run any scenario (your own country, prices, budget, threshold). Runs code locally; for Claude Code and Cowork. The directory listing is the text-only plugin in plugin/regimen-frontier.",
+  "version": "0.4.0",
+  "description": "Engine version of Regimen Frontier: runs the tested model locally so Claude can compute what cancer immunotherapy regimens are worth per 100 mg in 174 countries, analyse a country case under a budget, and run a user's own scenario. Runs code; for Claude Code and Cowork. Not clinical advice.",
   "author": {
     "name": "Tilanka Kalanapriya Dahanayake",
     "url": "https://github.com/tilanka95"
