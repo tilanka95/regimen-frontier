@@ -19,7 +19,7 @@ Open `app/index.html` in a browser. There is no build step and no server. Use **
 Run the tests:
 
 ```bash
-npm test                    # 47 checks, including an optimiser-vs-brute-force comparison
+npm test                    # 48 checks, including an optimiser-vs-brute-force comparison
 python3 test/crosscheck.py  # independent re-implementation of per-patient cost and health
 ```
 
