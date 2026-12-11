@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regimen Frontier</title>
+<meta name="claude:search" content="An interactive health-economic model that chooses which cancer immunotherapy regimens a health system should fund under a budget, treating dose, schedule and product as decision variables alongside the drug. It shows each regimen's value-based price against its current price on a dark navy dumbbell chart, the funded portfolio, the health lost by insisting on label doses, and which research question has the highest value of information.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a health-economics desk graphic, dense and exact, shown to payers and academics
+   IDEA a tender sheet: what each regimen costs per 100 mg against what it is worth at the local opportunity cost
+   PICTURE dumbbell ladder, log price scale, one row per regimen, gap coloured from cold (fundable) to hot (far over)
+   COLOUR navy ground in both themes; scale #3b4fd8 #4fc1c6 #f7e463 #e8452c; white ink
+   TYPE Red Hat Display 800 for titles and figures, Red Hat Text for body
+   LAYOUT laptop: finding and figures across the top, controls left (300px), ladder right; phone: title, ladder, controls */
+:root{color-scheme:dark;--bg:#0b1433;--panel:#111c44;--line:#26336a;--ink:#f3f5ff;--mute:#a9b3d9;--blue:#3b4fd8;--teal:#4fc1c6;--yel:#f7e463;--red:#e8452c}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.fig-n{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(32px,4.2vw,48px);line-height:1.05;margin:0 0 10px;font-weight:800}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;font-weight:800;text-wrap:balance}
+p{margin:0 0 10px}
+.lede{font-size:18px;max-width:70ch;margin:0}
+.note{color:var(--mute);font-size:14px}
+a{color:var(--teal)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:18px}
+.figs>div{background:var(--bg);padding:12px 14px}
+.fig-n{font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.1;white-space:nowrap}
+.fig-l{font-size:13px;color:var(--mute)}
+.main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.ctl{order:2}.ladder{order:1}}
+.ctl{background:var(--panel);border:1px solid var(--line);padding:16px;border-radius:6px}
+.ctl h3{font-size:15px;margin:14px 0 6px;font-weight:600}
+.ctl h3:first-child{margin-top:0}
+label.row{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;margin:6px 0;min-height:32px}
+label.row span{color:var(--mute)}
+input[type=number],select{font:16px "Red Hat Text",sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px 8px;width:7.5em;text-align:right}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
+input[type=range]{width:100%;accent-color:var(--teal)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 14px "Red Hat Text",sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:10px 12px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--teal)}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
+.fig{position:relative;min-height:560px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig2{position:relative;min-height:300px}
+.fig2>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{fill:var(--ink);font:13px "Red Hat Text",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .m{fill:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin:6px 0 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:500}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;padding:1px 6px;border-radius:3px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.tag.V{border-color:var(--teal);color:var(--teal)}.tag.S{border-color:var(--yel);color:var(--yel)}.tag.D{border-color:#8fa0ff;color:#8fa0ff}
+.fund{color:var(--teal);font-weight:600}
+.bar{height:14px;background:var(--teal);border-radius:2px}
+.vrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 7em;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+@media(max-width:600px){.vrow{grid-template-columns:minmax(0,1fr) 6.5em}.vrow .bw{grid-column:1/-1}table{font-size:13px}th,td{padding:6px 4px}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+.busy{opacity:.55;transition:opacity .15s}
+@media(prefers-reduced-motion:reduce){.busy{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Regimen Frontier</h1>
+  <p class="lede" id="finding">Computing the Sri Lanka worked example…</p>
+  <p class="note" style="margin-top:8px">Worked example for Sri Lanka built from a mix of verified, derived and assumed inputs, each tagged in the tables below. It is a research prototype, not clinical or purchasing advice.</p>
+  <div class="figs" id="figs"></div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap main">
+  <aside class="ctl" aria-label="Model settings">
+    <h3>Scenario</h3>
+    <div class="presets" id="presets">
+      <button data-p="oc" aria-pressed="true">Opportunity cost (1× GDP)</button>
+      <button data-p="who">WHO-CHOICE (3× GDP)</button>
+      <button data-p="bios">2028 biosimilars</button>
+    </div>
+    <h3>Decision rule</h3>
+    <label class="row"><span>Threshold, US$ per HALY</span><input type="number" id="threshold" step="100" min="100"></label>
+    <label class="row"><span>Annual budget, US$</span><input type="number" id="budget" step="100000" min="0"></label>
+    <h3>Delivery</h3>
+    <label class="row"><span>Share vials across patients</span><input type="checkbox" id="vialSharing"></label>
+    <label class="row"><span>Patient weight, kg</span><input type="number" id="weightKg" min="30" max="120"></label>
+    <h3>Evidence</h3>
+    <label class="row"><span>Shrink single-centre trials</span><input type="checkbox" id="singleCentreAdjust"></label>
+    <label class="row"><span>Calibrate survival tail (≥3-yr data)</span><input type="checkbox" id="tailCalibration"></label>
+    <label class="row"><span>Apply manufacturer access caps</span><input type="checkbox" id="accessProgramme"></label>
+    <label class="row"><span>Trial effect kept in routine care</span><input type="number" id="attenuation" step="0.05" min="0.3" max="1"></label>
+    <label class="row"><span>Shared reduced-dose uncertainty</span><input type="number" id="sharedWeight" step="0.1" min="0" max="1"></label>
+    <h3>Prices per 100 mg, US$</h3>
+    <div id="prices"></div>
+    <p class="note" style="margin-top:10px">HALY: discounted health-adjusted life-year. Changing any setting reruns 1,500 simulations.</p>
+  </aside>
+  <div class="ladder">
+    <h2 id="ladderTitle">What each regimen is worth per 100 mg, against what it costs</h2>
+    <p class="note">Each row is one regimen. The ring is today's price per 100 mg; the dot is the highest price at which the regimen still buys health at the threshold. A dot right of its ring means it is fundable. Log scale.</p>
+    <div class="fig" id="ladderFig"><svg id="ladder" role="img" aria-label="Dumbbell chart of price against value-based price per regimen"></svg></div>
+    <div class="legend"><span><i style="border:2px solid var(--ink)"></i>price today</span><span><i style="background:var(--teal)"></i>worth more than price</span><span><i style="background:var(--red)"></i>worth less than price</span></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 id="portTitle">The funded portfolio</h2>
+  <p class="note" id="portNote"></p>
+  <div class="scroll"><table id="port"><thead><tr><th>Regimen</th><th>Indication</th><th class="n">Patients/yr</th><th class="n">Cost/patient</th><th class="n">HALY/patient</th><th class="n">US$/HALY</th><th>Evidence for this regimen</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2 id="voiTitle">Which question is worth researching</h2>
+    <p class="note">Expected value of resolving each uncertainty for Sri Lanka over <span id="dy"></span> years, in HALYs and in dollars at the threshold. A trial costing less than its value is worth running on health grounds alone.</p>
+    <div id="voi"></div>
+  </div>
+  <div>
+    <h2 id="curveTitle">Health bought per dollar, regimen-level vs label-only</h2>
+    <p class="note">Every dollar spent on its best use, ignoring the threshold. The gap is the health lost by only considering label doses.</p>
+    <div class="fig2"><svg id="curve" role="img" aria-label="Health gained against budget for two choice sets"></svg></div>
+    <div class="legend"><span><i style="background:var(--teal)"></i>all regimens</span><span><i style="background:var(--red)"></i>label doses only</span></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2 id="sensTitle">What moves the value-based price</h2>
+    <p class="note">One input at a time, low to high, for the regimen chosen here. The line marks today's price per 100 mg.</p>
+    <label class="row" style="max-width:520px"><span>Regimen</span><select id="sensReg" style="width:auto;max-width:100%;text-align:left"></select></label>
+    <div id="sens"></div>
+  </div>
+  <div>
+    <h2>Use your own country's numbers</h2>
+    <p class="note">Copy the current scenario as JSON, edit eligible patients, prices, durations or trial inputs, and paste it back. Nothing leaves this page.</p>
+    <div class="presets" style="margin-bottom:8px"><button id="copyBtn">Copy scenario</button><button id="loadBtn">Load pasted scenario</button><button id="resetBtn">Reset to Sri Lanka example</button></div>
+    <textarea id="scen" rows="9" spellcheck="false" aria-label="Scenario JSON" style="width:100%;font:13px ui-monospace,monospace;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px"></textarea>
+    <p class="note" id="scenMsg" role="status"></p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Inputs and where each comes from</h2>
+  <p class="note">V verified from a cited source · D derived from verified numbers · A assumption to replace with local data · S scenario.</p>
+  <div class="two">
+    <div class="scroll"><table id="indTab"><thead><tr><th>Indication</th><th class="n">Eligible/yr</th><th>How eligibility was estimated</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll"><table id="effTab"><thead><tr><th>Effect</th><th class="n">HR or prior</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <details><summary>Method in brief</summary>
+    <ul>
+      <li>Unit of decision: drug × indication × dose × schedule × product. Each regimen gets a cost per patient (vials actually opened, infusions, testing) and a health gain per patient.</li>
+      <li>Health gain: exponential survival fitted to the trial control median, treatment hazard = control × HR<sup>attenuation</sup>, 10-year horizon, 3% discount, utility 0.75. Where a trial reports OS at 3 years or more, the gain is scaled by the ratio of a mixture-cure fit to the exponential fit at the trial estimate.</li>
+      <li>Reduced regimens without their own trial borrow the label effect scaled by ρ, the share of the log-HR retained, drawn from a prior set by evidence class (B, C, D). Part of ρ's uncertainty is shared across tumours, because the pharmacology is shared.</li>
+      <li>Allocation: for each indication the cost-effectiveness frontier is built, increments are ranked by health per dollar and funded until the budget runs out or the next increment costs more than the threshold. This is the exact optimum of the relaxed multiple-choice knapsack, checked against brute force.</li>
+      <li>Value of information: per-sample re-optimisation for EVPI; EVPPI by Monte Carlo over each effect with paired differences.</li>
+      <li>Single-centre shrinkage divides a single-centre trial's HR by 0.73, from Dechartres et al. 2011, and widens its uncertainty.</li>
+    </ul>
+  </details>
+  <details><summary>Known limitations</summary>
+    <ul>
+      <li>Regimens in one indication come from different trials with different comparators; the head and neck low-dose regimen (vs metronomic chemotherapy) and the label regimen (vs investigator's choice) are not a head-to-head comparison.</li>
+      <li>Survival is exponential unless a trial reports overall survival at 3 years or more, in which case a mixture-cure model is fitted to that landmark (only KEYNOTE-024 here). Shorter landmarks are recorded but not used, because one year of follow-up cannot identify a long-term plateau.</li>
+      <li>Eligible numbers, treatment durations and the ρ priors are assumptions. Drug prices are Indian list prices (pembrolizumab: NPPA list, November 2026; biosimilar nivolumab: launch price, January 2026). Sri Lankan public tender prices were not publicly available and are usually lower.</li>
+      <li>Off-label reduced doses raise regulatory, liability and consent questions that this model does not price.</li>
+      <li>Threshold choice dominates. Naci and colleagues' work, and Ochalek et al.'s estimates, suggest real opportunity costs are usually below 1× GDP per capita.</li>
+    </ul>
+  </details>
+  <details><summary>Sources</summary><ul id="srcs"></ul></details>
+</div></section>
+
+<script src="engine.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const D = window.RFDATA, RF = window.RF;
+const model = JSON.parse(JSON.stringify(D.model));
+let P = JSON.parse(JSON.stringify(D.defaults));
+const basePrices = Object.fromEntries(model.products.map(p => [p.id, p.vials.map(v => v.usd)]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const $ = id => document.getElementById(id);
+const usd = x => x >= 1e6 ? '$' + (x / 1e6).toFixed(2) + 'M' : x >= 1e4 ? '$' + Math.round(x / 1e3) + 'k' : '$' + Math.round(x).toLocaleString('en-US');
+const indById = Object.fromEntries(model.indications.map(i => [i.id, i]));
+const effById = Object.fromEntries(model.effects.map(e => [e.id, e]));
+const prodById = Object.fromEntries(model.products.map(p => [p.id, p]));
+const per100 = p => p.vials.reduce((m, v) => Math.min(m, v.usd / v.mg), Infinity) * 100;
+
+const PRESETS = {
+  oc: { threshold: 3815, budget: 3000000, bios: false },
+  who: { threshold: 11445, budget: 3000000, bios: false },
+  bios: { threshold: 3815, budget: 3000000, bios: true }
+};
+function applyPreset(k) {
+  const p = PRESETS[k]; P.threshold = p.threshold; P.budget = p.budget; prodById.pembro_bios.available = p.bios;
+  document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === k));
+  syncInputs(); schedule();
+}
+const numIds = ['threshold', 'budget', 'weightKg', 'attenuation', 'sharedWeight'], boolIds = ['vialSharing', 'singleCentreAdjust', 'tailCalibration', 'accessProgramme'];
+function syncInputs() {
+  numIds.forEach(id => $(id).value = P[id]); boolIds.forEach(id => $(id).checked = !!P[id]);
+  $('prices').innerHTML = model.products.map(p => `<label class="row"><span>${esc(p.name)} <span class="tag ${p.kind}">${p.kind}</span></span><span style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-av="${p.id}" ${p.available !== false ? 'checked' : ''} aria-label="${esc(p.name)} available"><input type="number" data-pr="${p.id}" value="${Math.round(per100(p))}" min="1" step="10" aria-label="${esc(p.name)} price per 100 mg"></span></label>`).join('');
+}
+numIds.forEach(id => $(id).addEventListener('input', () => { const v = parseFloat($(id).value); if (isFinite(v)) { P[id] = v; clearPreset(); schedule(); } }));
+boolIds.forEach(id => $(id).addEventListener('change', () => { P[id] = $(id).checked; schedule(); }));
+$('prices').addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.pr) { const v = parseFloat(t.value); if (!(v > 0)) return; const p = prodById[t.dataset.pr]; const f = v / (Math.min(...basePrices[p.id].map((u, i) => u / p.vials[i].mg)) * 100); p.vials.forEach((vv, i) => vv.usd = basePrices[p.id][i] * f); clearPreset(); schedule(); }
+  if (t.dataset.av) { prodById[t.dataset.av].available = t.checked; clearPreset(); schedule(); }
+});
+function clearPreset() { document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', 'false')); }
+$('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) applyPreset(b.dataset.p); });
+
+let timer = null, R = null, curve = null;
+function schedule() { document.body.classList.add('busy'); clearTimeout(timer); timer = setTimeout(compute, 120); }
+function compute() {
+  R = RF.run(model, P, { n: 1500, outer: 90, inner: 60, seed: 7 });
+  const maxB = Math.max(2e6, P.budget * 2);
+  curve = RF.budgetCurve(model, Object.assign({}, P, { useThreshold: false }), R.gains, R.costs, maxB, 40);
+  render(); renderSens(); document.body.classList.remove('busy');
+}
+
+function vbp(r) { return RF.valueBasedPrice(r, indById[r.indication], R.detail[r.id], R.gains[r.id], P); }
+function render() {
+  const regs = model.regimens.filter(r => prodById[r.product].available !== false);
+  const funded = Object.keys(R.best.patients);
+  const pts = funded.reduce((s, k) => s + R.best.patients[k], 0);
+  const closest = regs.map(r => ({ r, gap: vbp(r) / per100(prodById[r.product]) })).sort((a, b) => b.gap - a.gap)[0];
+  const tx = P.threshold.toLocaleString('en-US');
+  let f;
+  if (!funded.length) f = `At US$${tx} per HALY, no immunotherapy regimen in this example is worth its price in Sri Lanka. The closest is ${closest.r.name.toLowerCase()} for ${indById[closest.r.indication].name.toLowerCase()}, which would need the drug at ${usd(vbp(closest.r))} per 100 mg or less, against ${usd(per100(prodById[closest.r.product]))} today.`;
+  else f = `At US$${tx} per HALY, ${funded.length === 1 ? 'one regimen is' : funded.length + ' regimens are'} worth funding: ${funded.map(k => model.regimens.find(r => r.id === k).name.toLowerCase()).join(' and ')}. The same money spent on label-dose regimens would buy ${R.labelSameEval.health > 0 ? (R.bestEval.health / R.labelSameEval.health).toFixed(1) + '× less health' : 'no health at all'}.`;
+  $('finding').textContent = f;
+  const figs = [
+    [funded.length, 'regimens funded'], [Math.round(pts).toLocaleString('en-US'), 'patients treated per year'],
+    [R.bestEval.health.toFixed(0), 'HALYs gained per year'], [usd(R.bestEval.spend), 'spent of ' + usd(P.budget)],
+    [(R.bestEval.health - R.labelSameEval.health).toFixed(0), 'HALYs/yr lost if label doses only, same spend'],
+    [usd(R.evpiPopulation * P.threshold), 'value of perfect information, ' + P.decisionYears + ' yrs']
+  ];
+  $('figs').innerHTML = figs.map(x => `<div><div class="fig-n">${esc(x[0])}</div><div class="fig-l">${esc(x[1])}</div></div>`).join('');
+  drawLadder(); drawCurve();
+  // portfolio table: funded first, then the rest by ICER
+  const rows = regs.map(r => ({ r, n: R.best.patients[r.id] || 0, icer: R.costs[r.id] / Math.max(1e-9, R.gains[r.id]) })).sort((a, b) => (b.n > 0) - (a.n > 0) || a.icer - b.icer);
+  $('portTitle').textContent = funded.length ? `${funded.length === 1 ? 'One regimen' : funded.length + ' regimens'} funded, ${Math.round(pts).toLocaleString('en-US')} patients a year` : 'Nothing is funded at this threshold';
+  $('portNote').textContent = `Ranked by cost per HALY. Funded rows in teal. Same spend on label doses only: ${R.labelSameEval.health.toFixed(1)} HALYs a year.`;
+  $('port').tBodies[0].innerHTML = rows.map(({ r, n, icer }) => { const e = effById[r.effect]; return `<tr><td class="${n ? 'fund' : ''}">${esc(r.name)}${r.label ? '' : ' <span class="tag">reduced</span>'}</td><td>${esc(indById[r.indication].name)}</td><td class="n">${n ? Math.round(n) : '·'}</td><td class="n">${usd(R.costs[r.id])}</td><td class="n">${R.gains[r.id].toFixed(2)}</td><td class="n">${usd(icer)}</td><td>${esc(e.evidence)}${e.evidenceClass ? ' <span class="tag">class ' + e.evidenceClass + '</span>' : ''}</td></tr>`; }).join('');
+  // VOI
+  $('dy').textContent = P.decisionYears;
+  const g = R.groups.filter(x => x.population > 0.05);
+  const mx = Math.max(1e-9, ...g.map(x => x.population));
+  $('voiTitle').textContent = g.length ? 'Top research question: ' + g[0].label.replace(/\?$/, '') : 'No uncertainty here would change the decision';
+  $('voi').innerHTML = g.length ? g.map(x => `<div class="vrow"><div>${esc(x.label)}</div><div class="bw"><div class="bar" style="width:${(x.population / mx * 100).toFixed(1)}%"></div></div><div class="n" style="text-align:right;white-space:nowrap">${x.population.toFixed(0)} HALY<br><span class="note">${usd(x.usd)}</span></div></div>`).join('') : '<p class="note">At these settings every decision is robust to the remaining uncertainty.</p>';
+}
+
+function drawLadder() {
+  const s = $('ladder'), regs = model.regimens.filter(r => prodById[r.product].available !== false);
+  const rows = regs.map(r => ({ r, price: per100(prodById[r.product]), val: vbp(r) })).sort((a, b) => (b.val / b.price) - (a.val / a.price));
+  $('ladderFig').style.minHeight = (rows.length * 30 + 60) + 'px';
+  const W = s.clientWidth, H = s.clientHeight, narrow = W < 560;
+  const left = narrow ? Math.min(170, W * 0.42) : 300, right = 20, top = 30, rowH = (H - top - 24) / rows.length;
+  const lo = 5, hi = 5000, x = v => left + (Math.log10(Math.max(lo, Math.min(hi, v))) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)) * (W - left - right);
+  const ticks = narrow ? [10, 100, 1000] : [5, 10, 30, 100, 300, 1000, 3000];
+  let h = ticks.map(t => `<line x1="${x(t)}" x2="${x(t)}" y1="${top - 8}" y2="${H - 20}" stroke="var(--line)"/><text x="${x(t)}" y="${top - 14}" text-anchor="middle" class="m">$${t.toLocaleString('en-US')}</text>`).join('');
+  rows.forEach((d, i) => {
+    const y = top + rowH * (i + 0.5), ok = d.val >= d.price, col = ok ? 'var(--teal)' : 'var(--red)';
+    const name = narrow ? d.r.name.replace('Biosimilar', 'Bios.').replace(' + metronomic', ' + metr.').replace(' + chemo', '') : d.r.name + ' · ' + indById[d.r.indication].name.split(',')[0];
+    h += `<text x="${left - 10}" y="${y + 4}" text-anchor="end">${esc(name.length > (narrow ? 26 : 46) ? name.slice(0, narrow ? 25 : 45) + '…' : name)}</text>`;
+    h += `<line x1="${x(d.price)}" x2="${x(Math.max(lo, d.val))}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="4" stroke-linecap="round" opacity=".55"/>`;
+    h += `<circle cx="${x(Math.max(lo, d.val))}" cy="${y}" r="6" fill="${col}"/><circle cx="${x(d.price)}" cy="${y}" r="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`;
+  });
+  h += `<text x="${W - right}" y="${H - 4}" text-anchor="end" class="m">US$ per 100 mg</text>`;
+  s.innerHTML = h;
+}
+function drawCurve() {
+  const s = $('curve'), W = s.clientWidth, H = s.clientHeight, l = 52, r = 16, t = 14, b = 34;
+  const mx = curve[curve.length - 1].budget, my = Math.max(1, ...curve.map(p => p.all)) * 1.08;
+  const X = v => l + v / mx * (W - l - r), Y = v => H - b - v / my * (H - t - b);
+  const path = k => curve.map((p, i) => (i ? 'L' : 'M') + X(p.budget).toFixed(1) + ',' + Y(p[k]).toFixed(1)).join('');
+  const yt = [0, my / 3, 2 * my / 3].map(v => Math.round(v / 10) * 10);
+  let h = yt.map(v => `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l - 6}" y="${Y(v) + 4}" text-anchor="end" class="m">${v}</text>`).join('');
+  const xt = W < 520 ? [0, mx / 2, mx] : [0, mx / 4, mx / 2, 3 * mx / 4, mx];
+  h += xt.map(v => `<text x="${X(v)}" y="${H - b + 18}" text-anchor="middle" class="m">${usd(v)}</text>`).join('');
+  h += `<path d="${path('label')}" fill="none" stroke="var(--red)" stroke-width="3"/><path d="${path('all')}" fill="none" stroke="var(--teal)" stroke-width="3"/>`;
+  h += `<text x="${l + 4}" y="${t + 10}" class="m">HALYs per year</text>`;
+  s.innerHTML = h;
+}
+function renderSens() {
+  const sel = $('sensReg');
+  const regs = model.regimens.filter(r => prodById[r.product].available !== false);
+  if (!sel.options.length || sel.dataset.n != regs.length) {
+    const closest = regs.map(r => ({ r, gap: vbp(r) / per100(prodById[r.product]) })).sort((a, b) => b.gap - a.gap)[0].r.id;
+    sel.innerHTML = regs.map(r => `<option value="${esc(r.id)}">${esc(r.name)} · ${esc(indById[r.indication].name.split(',')[0])}</option>`).join('');
+    sel.value = closest; sel.dataset.n = regs.length;
+  }
+  const id = sel.value, r = model.regimens.find(x => x.id === id); if (!r) return;
+  const S = RF.sensitivity(model, P, id, 400), price = per100(prodById[r.product]);
+  const all = S.rows.flatMap(x => [x.low, x.high]).concat([S.base, price]), mx = Math.max(...all) * 1.05;
+  const pct = v => (Math.max(0, v) / mx * 100).toFixed(1);
+  $('sensTitle').textContent = `What moves the value-based price: ${S.rows[0].label.toLowerCase()} matters most`;
+  $('sens').innerHTML = `<p class="note">Base: ${usd(S.base)} per 100 mg; price today ${usd(price)}.</p>` + S.rows.map(x => {
+    const a = Math.min(x.low, x.high), b = Math.max(x.low, x.high);
+    return `<div class="vrow" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 8.5em"><div>${esc(x.label)}</div><div class="bw" style="position:relative;height:16px"><div style="position:absolute;left:${pct(a)}%;width:${(pct(b) - pct(a)).toFixed(1)}%;height:14px;top:1px;background:var(--blue);border-radius:2px"></div><div style="position:absolute;left:${pct(price)}%;top:-3px;width:2px;height:22px;background:var(--yel)"></div></div><div class="n" style="text-align:right;white-space:nowrap">${usd(x.low)} to ${usd(x.high)}</div></div>`;
+  }).join('');
+}
+$('sensReg').addEventListener('change', renderSens);
+const scenario = () => JSON.stringify({ settings: P, model }, null, 1);
+$('copyBtn').addEventListener('click', () => { $('scen').value = scenario(); try { navigator.clipboard.writeText($('scen').value).then(() => $('scenMsg').textContent = 'Copied. It is also in the box above.', () => $('scenMsg').textContent = 'Copy it from the box above.'); } catch (e) { $('scenMsg').textContent = 'Copy it from the box above.'; } });
+$('loadBtn').addEventListener('click', () => {
+  try {
+    const o = JSON.parse($('scen').value);
+    if (!o.model || !Array.isArray(o.model.regimens) || !Array.isArray(o.model.effects) || !Array.isArray(o.model.indications) || !Array.isArray(o.model.products)) throw new Error('needs model.indications, effects, products and regimens');
+    for (const k of ['indications', 'effects', 'products', 'regimens']) model[k] = o.model[k];
+    if (o.settings) P = Object.assign(JSON.parse(JSON.stringify(D.defaults)), o.settings);
+    rebuild(); $('scenMsg').textContent = 'Loaded ' + model.regimens.length + ' regimens.';
+  } catch (e) { $('scenMsg').textContent = 'Could not load: ' + e.message; }
+});
+$('resetBtn').addEventListener('click', () => { const m = JSON.parse(JSON.stringify(D.model)); for (const k of ['indications', 'effects', 'products', 'regimens']) model[k] = m[k]; P = JSON.parse(JSON.stringify(D.defaults)); rebuild(); $('scenMsg').textContent = 'Reset.'; });
+function rebuild() {
+  for (const k in indById) delete indById[k]; model.indications.forEach(i => indById[i.id] = i);
+  for (const k in effById) delete effById[k]; model.effects.forEach(e => effById[e.id] = e);
+  for (const k in prodById) delete prodById[k]; model.products.forEach(p => prodById[p.id] = p);
+  for (const k in basePrices) delete basePrices[k]; model.products.forEach(p => basePrices[p.id] = p.vials.map(v => v.usd));
+  $('sensReg').innerHTML = ''; staticTables(); clearPreset(); syncInputs(); schedule();
+}
+// static tables
+function staticTables() {
+$('indTab').tBodies[0].innerHTML = model.indications.map(i => `<tr><td>${esc(i.name)}</td><td class="n">${i.N}</td><td>${esc(i.prov || '')}</td></tr>`).join('');
+$('effTab').tBodies[0].innerHTML = model.effects.map(e => { const s = D.SOURCES[e.src] || { t: e.src || 'user supplied', u: '#' }; const v = e.type === 'direct' ? `${e.hr} (${e.lcl}–${e.ucl})` : `ρ class ${e.evidenceClass}: ${P.rhoPriors[e.evidenceClass].mean} ± ${P.rhoPriors[e.evidenceClass].sd}`; return `<tr><td>${esc(e.name)}${e.singleCentre ? ' <span class="tag">single centre</span>' : ''}</td><td class="n">${esc(v)}</td><td><a href="${esc(s.u)}">${esc(s.t)}</a></td></tr>`; }).join('');
+$('srcs').innerHTML = Object.values(D.SOURCES).map(s => `<li><a href="${esc(s.u)}">${esc(s.t)}</a></li>`).join('') + model.products.map(p => `<li>${esc(p.name)}: ${esc(p.prov || '')}</li>`).join('');
+}
+staticTables();
+const roL = new ResizeObserver(() => R && drawLadder()); roL.observe($('ladderFig'));
+const roC = new ResizeObserver(() => curve && drawCurve()); roC.observe(document.querySelector('.fig2'));
+syncInputs(); compute();
+}
+</script>
+</body>
+</html>

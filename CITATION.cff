@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use Regimen Frontier, please cite it as below."
+title: "Regimen Frontier: regimen-level allocation of cancer medicines under evidence uncertainty"
+version: 0.2.0
+date-released: 2026-12-11
+license: MIT
+authors:
+  - family-names: Dahanayake
+    given-names: Tilanka Kalanapriya
+    affiliation: Sungkyunkwan University
