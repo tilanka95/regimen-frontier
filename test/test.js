@@ -57,13 +57,17 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
   const R = RF.run(D.model, P, { n: 3000, outer: 400, inner: 100 });
   console.log('run ms', Date.now() - t0);
   ok(R.bestEval.health >= R.labelEval.health - 1e-9, 'regimen-level portfolio >= label-only (same budget)');
+  // At 1x GDP nothing is funded, so also check a setting where the comparison is not trivial.
+  const R3 = RF.run(D.model, Object.assign({}, P, { threshold: 11445 }), { n: 1500, voi: false });
+  ok(R3.bestEval.health > 0 && R3.bestEval.health > R3.labelSameEval.health, `at 3x GDP regimen-level beats same-spend label-only (${R3.bestEval.health.toFixed(1)} vs ${R3.labelSameEval.health.toFixed(1)} HALY)`);
   ok(R.evpi >= 0, 'EVPI non-negative');
   const maxG = Math.max(...R.groups.map(g => g.annual));
   ok(maxG <= R.evpi * 1.15 + 1e-6, `largest EVPPI (${maxG.toFixed(2)}) <= EVPI (${R.evpi.toFixed(2)}) within MC noise`);
   ok(R.bestEval.spend <= P.budget + 1e-6, 'spend within budget');
   console.log('\nPer-patient cost and expected gain:');
   for (const r of D.model.regimens) console.log(r.id.padEnd(12), r.name.padEnd(40), ('$' + Math.round(R.costs[r.id])).padStart(9), R.gains[r.id].toFixed(3), 'HALY', ('ICER $' + Math.round(R.costs[r.id] / R.gains[r.id])).padStart(12), 'waste', (R.detail[r.id].wasteShare * 100).toFixed(0) + '%');
-  console.log('\nBest portfolio:', Object.entries(R.best.patients).map(([k, v]) => k + ':' + v.toFixed(0)).join(' '), 'health', R.bestEval.health.toFixed(1), 'spend', Math.round(R.bestEval.spend));
+  console.log('\nDefault settings (1x GDP): an empty portfolio means nothing is cost-effective at this threshold.');
+  console.log('Best portfolio:', Object.entries(R.best.patients).map(([k, v]) => k + ':' + v.toFixed(0)).join(' '), 'health', R.bestEval.health.toFixed(1), 'spend', Math.round(R.bestEval.spend));
   console.log('Label only   :', Object.entries(R.labelOnly.patients).map(([k, v]) => k + ':' + v.toFixed(0)).join(' '), 'health', R.labelEval.health.toFixed(1), 'spend', Math.round(R.labelEval.spend));
   console.log('Penalty', R.penalty.toFixed(1), 'interval', R.penaltyInterval.map(x => x.toFixed(1)), 'P(worse than label-only)', R.pWorse.toFixed(3));
   console.log('EVPI annual', R.evpi.toFixed(2), 'population', R.evpiPopulation.toFixed(1));
